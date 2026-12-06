@@ -55,28 +55,29 @@ prismjs:
   tab_replace: ''
 
 # Home page setting
+# 文章列表生成到 /posts/，首页 / 由 source/index.md 导航页提供
 index_generator:
-  path: ''
+  path: posts
   per_page: 20
   order_by: -date
 
 # Category & Tag
 default_category: uncategorized
 category_map:
-  - 孕期: pregnancy
-  - 0-1岁: 0-1
-  - 1-3岁: 1-3
-  - 3-6岁: 3-6
-  - 喂养: feeding
-  - 睡眠: sleep
-  - 健康: health
-  - 教育: education
-  - 发育: development
-  - 护理: care
-  - 心理: psychology
-  - 早产: preterm
-  - 用品: products
-  - 家庭: family
+  孕期: pregnancy
+  0-1岁: 0-1
+  1-3岁: 1-3
+  3-6岁: 3-6
+  喂养: feeding
+  睡眠: sleep
+  健康: health
+  教育: education
+  发育: development
+  护理: care
+  心理: psychology
+  早产: preterm
+  用品: products
+  家庭: family
 tag_map:
 
 # Metadata elements
@@ -93,14 +94,16 @@ pagination_dir: page
 
 # Include / Exclude file(s)
 include:
+  - .nojekyll
 exclude:
 ignore:
 
 # Extensions
 theme: butterfly
 
-# Deployment
-deploy:
-  type: git
-  repo: https://github.com/yqdaddy/twins-ren.git
-  branch: gh-pages
+# Local search index（配合 hexo-generator-searchdb + Butterfly local_search）
+search:
+  path: search.xml
+  field: post
+  content: true
+  format: html

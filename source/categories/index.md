@@ -10,27 +10,27 @@ date: 2026-12-07
   
   <div class="category-group">
     <h2 class="group-title">
-      <span class="mdi mdi-timelapse"></span>
+      <span class="fas fa-clock"></span>
       年龄阶段
     </h2>
     <div class="category-list">
       <a href="/categories/pregnancy/" class="category-card">
-        <span class="mdi mdi-heart-outline card-icon"></span>
+        <span class="fas fa-heart card-icon"></span>
         <span class="card-title">孕期</span>
         <span class="card-count">待补充</span>
       </a>
       <a href="/categories/0-1/" class="category-card">
-        <span class="mdi mdi-baby card-icon"></span>
+        <span class="fas fa-baby card-icon"></span>
         <span class="card-title">0-1岁</span>
         <span class="card-count">待补充</span>
       </a>
       <a href="/categories/1-3/" class="category-card">
-        <span class="mdi mdi-foot-print card-icon"></span>
+        <span class="fas fa-shoe-prints card-icon"></span>
         <span class="card-title">1-3岁</span>
         <span class="card-count">待补充</span>
       </a>
       <a href="/categories/3-6/" class="category-card">
-        <span class="mdi mdi-school card-icon"></span>
+        <span class="fas fa-school card-icon"></span>
         <span class="card-title">3-6岁</span>
         <span class="card-count">待补充</span>
       </a>
@@ -39,57 +39,57 @@ date: 2026-12-07
 
   <div class="category-group">
     <h2 class="group-title">
-      <span class="mdi mdi-tag-multiple"></span>
+      <span class="fas fa-tags"></span>
       主题分类
     </h2>
     <div class="category-list">
       <a href="/categories/feeding/" class="category-card">
-        <span class="mdi mdi-baby-bottle-outline card-icon"></span>
+        <span class="fas fa-bottle-milk card-icon"></span>
         <span class="card-title">喂养</span>
         <span class="card-count">待补充</span>
       </a>
       <a href="/categories/sleep/" class="category-card">
-        <span class="mdi mdi-sleep card-icon"></span>
+        <span class="fas fa-bed card-icon"></span>
         <span class="card-title">睡眠</span>
         <span class="card-count">待补充</span>
       </a>
       <a href="/categories/health/" class="category-card">
-        <span class="mdi mdi-heart-pulse card-icon"></span>
+        <span class="fas fa-heart-pulse card-icon"></span>
         <span class="card-title">健康</span>
         <span class="card-count">待补充</span>
       </a>
       <a href="/categories/education/" class="category-card">
-        <span class="mdi mdi-book-open-variant card-icon"></span>
+        <span class="fas fa-book-open card-icon"></span>
         <span class="card-title">教育</span>
         <span class="card-count">待补充</span>
       </a>
       <a href="/categories/development/" class="category-card">
-        <span class="mdi mdi-chart-line card-icon"></span>
+        <span class="fas fa-chart-line card-icon"></span>
         <span class="card-title">发育</span>
         <span class="card-count">待补充</span>
       </a>
       <a href="/categories/care/" class="category-card">
-        <span class="mdi mdi-hand-heart card-icon"></span>
+        <span class="fas fa-hand-holding-heart card-icon"></span>
         <span class="card-title">护理</span>
         <span class="card-count">待补充</span>
       </a>
       <a href="/categories/psychology/" class="category-card">
-        <span class="mdi mdi-brain card-icon"></span>
+        <span class="fas fa-brain card-icon"></span>
         <span class="card-title">心理</span>
         <span class="card-count">待补充</span>
       </a>
       <a href="/categories/preterm/" class="category-card">
-        <span class="mdi mdi-hospital-box-outline card-icon"></span>
+        <span class="fas fa-hospital card-icon"></span>
         <span class="card-title">早产</span>
         <span class="card-count">待补充</span>
       </a>
       <a href="/categories/products/" class="category-card">
-        <span class="mdi mdi-shopping card-icon"></span>
+        <span class="fas fa-cart-shopping card-icon"></span>
         <span class="card-title">用品</span>
         <span class="card-count">待补充</span>
       </a>
       <a href="/categories/family/" class="category-card">
-        <span class="mdi mdi-home-heart card-icon"></span>
+        <span class="fas fa-people-roof card-icon"></span>
         <span class="card-title">家庭</span>
         <span class="card-count">待补充</span>
       </a>
@@ -136,7 +136,7 @@ date: 2026-12-07
   margin-bottom: 16px;
 }
 
-.group-title .mdi {
+.group-title .fas {
   color: #3A9D9D;
 }
 

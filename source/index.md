@@ -5,32 +5,24 @@ type: home
 ---
 
 <div class="home-container">
-  <!-- 搜索框 -->
-  <div class="search-section">
-    <div class="search-box">
-      <span class="search-icon mdi mdi-magnify"></span>
-      <input type="text" id="search-input" class="search-input" placeholder="搜索百科或资源...">
-    </div>
-  </div>
-
   <!-- 按年龄分类 -->
   <div class="category-section">
     <h2 class="section-title">按孩子年龄找</h2>
     <div class="category-pills">
       <a href="/categories/pregnancy/" class="category-pill">
-        <span class="mdi mdi-heart-outline"></span>
+        <span class="fas fa-heart"></span>
         孕期
       </a>
       <a href="/categories/0-1/" class="category-pill">
-        <span class="mdi mdi-baby"></span>
+        <span class="fas fa-baby"></span>
         0-1岁
       </a>
       <a href="/categories/1-3/" class="category-pill">
-        <span class="mdi mdi-foot-print"></span>
+        <span class="fas fa-shoe-prints"></span>
         1-3岁
       </a>
       <a href="/categories/3-6/" class="category-pill">
-        <span class="mdi mdi-school"></span>
+        <span class="fas fa-school"></span>
         3-6岁
       </a>
     </div>
@@ -41,19 +33,19 @@ type: home
     <h2 class="section-title">按主题找</h2>
     <div class="category-pills">
       <a href="/categories/feeding/" class="category-pill">
-        <span class="mdi mdi-baby-bottle-outline"></span>
+        <span class="fas fa-bottle-milk"></span>
         喂养
       </a>
       <a href="/categories/sleep/" class="category-pill">
-        <span class="mdi mdi-sleep"></span>
+        <span class="fas fa-bed"></span>
         睡眠
       </a>
       <a href="/categories/health/" class="category-pill">
-        <span class="mdi mdi-heart-pulse"></span>
+        <span class="fas fa-heart-pulse"></span>
         健康
       </a>
       <a href="/categories/education/" class="category-pill">
-        <span class="mdi mdi-book-open-variant"></span>
+        <span class="fas fa-book-open"></span>
         教育
       </a>
       <a href="/categories/development/" class="category-pill">发育</a>
@@ -78,13 +70,13 @@ type: home
     <h2 class="section-title">外部资源</h2>
     <div class="resources-grid">
       <a href="https://www.sgguy.com" target="_blank" rel="noopener noreferrer" class="resource-card">
-        <div class="resource-icon mdi mdi-account-group"></div>
+        <div class="resource-icon"><span class="fas fa-users"></span></div>
         <div class="resource-info">
           <h3 class="resource-name">孖仔帮官网</h3>
           <p class="resource-desc">双胞胎育儿社区与文章</p>
           <span class="resource-url">sgguy.com</span>
         </div>
-        <span class="mdi mdi-open-in-new external-icon"></span>
+        <span class="fas fa-up-right-from-square external-icon"></span>
       </a>
     </div>
     <a href="/resources/" class="view-more">查看全部资源 →</a>
@@ -102,55 +94,6 @@ type: home
   .home-container {
     padding: 48px 24px;
   }
-}
-
-/* 搜索框 */
-.search-section {
-  margin-bottom: 32px;
-}
-
-.search-box {
-  position: relative;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.search-icon {
-  position: absolute;
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 20px;
-  color: #6A8888;
-}
-
-.search-input {
-  width: 100%;
-  height: 48px;
-  padding: 0 16px 0 48px;
-  border: 1px solid #B8CCCC;
-  border-radius: 8px;
-  font-size: 15px;
-  background: #FFFFFF;
-  color: #1A2E2E;
-  outline: none;
-  transition: all 0.15s ease;
-}
-
-@media (min-width: 768px) {
-  .search-input {
-    height: 56px;
-    font-size: 16px;
-  }
-}
-
-.search-input:focus {
-  border-color: #3A9D9D;
-  box-shadow: 0 0 0 2px rgba(58, 157, 157, 0.2);
-}
-
-.search-input::placeholder {
-  color: #6A8888;
 }
 
 /* 分类区块 */
@@ -204,7 +147,7 @@ type: home
   color: #2D7A7A;
 }
 
-.category-pill .mdi {
+.category-pill .fas {
   font-size: 18px;
 }
 

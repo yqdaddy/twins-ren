@@ -9,30 +9,30 @@ date: 2026-12-07
 
   <div class="resource-group">
     <h2 class="group-title">
-      <span class="mdi mdi-account-group"></span>
+      <span class="fas fa-users"></span>
       社区与论坛
     </h2>
     <div class="resource-list">
       <a href="https://www.sgguy.com" target="_blank" rel="noopener noreferrer" class="resource-card">
-        <div class="resource-icon mdi mdi-account-group"></div>
+        <div class="resource-icon fas fa-users"></div>
         <div class="resource-info">
           <h3 class="resource-name">孖仔帮官网</h3>
           <p class="resource-desc">双胞胎育儿社区与文章，由双胞胎家庭创建</p>
           <span class="resource-url">sgguy.com</span>
         </div>
-        <span class="mdi mdi-open-in-new external-icon"></span>
+        <span class="fas fa-up-right-from-square external-icon"></span>
       </a>
     </div>
   </div>
 
   <div class="resource-group">
     <h2 class="group-title">
-      <span class="mdi mdi-calculator"></span>
+      <span class="fas fa-calculator"></span>
       工具与计算器
     </h2>
     <div class="resource-list">
       <div class="resource-card coming-soon">
-        <div class="resource-icon mdi mdi-calendar-clock"></div>
+        <div class="resource-icon fas fa-calendar-check"></div>
         <div class="resource-info">
           <h3 class="resource-name">预产期计算器</h3>
           <p class="resource-desc">双胞胎预产期估算工具</p>
@@ -44,12 +44,12 @@ date: 2026-12-07
 
   <div class="resource-group">
     <h2 class="group-title">
-      <span class="mdi mdi-hospital-building"></span>
+      <span class="fas fa-hospital"></span>
       专家与机构
     </h2>
     <div class="resource-list">
       <div class="resource-card coming-soon">
-        <div class="resource-icon mdi mdi-stethoscope"></div>
+        <div class="resource-icon fas fa-stethoscope"></div>
         <div class="resource-info">
           <h3 class="resource-name">专业医疗机构</h3>
           <p class="resource-desc">双胞胎孕期与育儿专业医疗资源</p>
@@ -99,7 +99,7 @@ date: 2026-12-07
   margin-bottom: 16px;
 }
 
-.group-title .mdi {
+.group-title .fas {
   color: #D4A24A;
 }
 

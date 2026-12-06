@@ -13,7 +13,7 @@ date: 2026-12-07
 
   <div class="about-section">
     <h2>
-      <span class="mdi mdi-target"></span>
+      <span class="fas fa-bullseye"></span>
       我们的使命
     </h2>
     <ul>
@@ -25,25 +25,25 @@ date: 2026-12-07
 
   <div class="about-section">
     <h2>
-      <span class="mdi mdi-link-variant"></span>
+      <span class="fas fa-link"></span>
       相关站点
     </h2>
     <div class="related-sites">
       <a href="https://www.sgguy.com" target="_blank" rel="noopener noreferrer" class="site-card">
-        <span class="mdi mdi-web site-icon"></span>
+        <span class="fas fa-globe site-icon"></span>
         <div class="site-info">
           <h3>孖仔帮官网</h3>
           <p>双胞胎育儿社区与文章</p>
           <span class="site-url">sgguy.com</span>
         </div>
-        <span class="mdi mdi-open-in-new"></span>
+        <span class="fas fa-up-right-from-square"></span>
       </a>
     </div>
   </div>
 
   <div class="about-section">
     <h2>
-      <span class="mdi mdi-email-outline"></span>
+      <span class="fas fa-envelope"></span>
       联系我们
     </h2>
     <p>如有问题或建议，欢迎通过以下方式联系我们：</p>
@@ -109,7 +109,7 @@ date: 2026-12-07
   margin-bottom: 16px;
 }
 
-.about-section h2 .mdi {
+.about-section h2 .fas {
   color: #3A9D9D;
 }
 

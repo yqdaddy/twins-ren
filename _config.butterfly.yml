@@ -3,9 +3,11 @@
 
 # 导航菜单
 menu:
-  分类: /categories/ || mdi:folder-outline
-  资源: /resources/ || mdi:link-variant
-  关于: /about/ || mdi:information-outline
+  首页: / || fas fa-home
+  分类: /categories/ || fas fa-folder
+  资源: /resources/ || fas fa-link
+  关于: /about/ || fas fa-info-circle
+  文章: /posts/ || fas fa-newspaper
 
 # 主题色
 theme_color:
@@ -18,10 +20,6 @@ theme_color:
 # 代码高亮
 highlight_theme: mac
 
-# 导航栏
-nav:
-  back_to_top: true
-
 # 页脚
 footer:
   owner:
@@ -30,16 +28,13 @@ footer:
     name: twins.ren
   custom_text: 双胞胎育儿百科与资源导航
 
-# 首页配置
-index:
-  path: /
-  layout: page
-
-# 文章配置
-post:
-  meta:
+# 文章 meta（Butterfly 实际键名为 post_meta）
+post_meta:
+  page:
+    date_type: created
+  post:
     author: false
-    date: true
+    date_type: created
     categories: true
     tags: true
 
@@ -53,15 +48,9 @@ aside:
   card_tags: true
   card_archives: false
 
-# 搜索
+# 搜索：本地搜索（索引由 hexo-generator-searchdb 生成 search.xml）
 search:
-  enable: true
-  path: search.xml
-  field: post
-  content: true
-
-# 图标使用 Iconify
-iconfont: iconify
+  use: local_search
 
 # 自定义 CSS 注入
 inject:
