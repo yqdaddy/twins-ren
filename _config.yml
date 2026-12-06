@@ -1,0 +1,106 @@
+# Hexo Configuration
+## Docs: https://hexo.io/docs/configuration.html
+## Source: https://github.com/hexojs/hexo/
+
+# Site
+title: twins.ren
+subtitle: 双胞胎育儿百科与资源导航
+description: 双胞胎育儿百科与资源导航站，为双胞胎家庭提供专业知识与实用资源
+keywords: 双胞胎,育儿,百科,导航,孕期,喂养,睡眠,健康,教育
+author: twins.ren
+language: zh-CN
+timezone: Asia/Shanghai
+
+# URL
+url: https://twins.ren
+permalink: :title/
+permalink_defaults:
+pretty_urls:
+  trailing_index: false
+  trailing_html: false
+
+# Directory
+source_dir: source
+public_dir: public
+tag_dir: tags
+archive_dir: archives
+category_dir: categories
+code_dir: downloads/code
+i18n_dir: :lang
+skip_render:
+
+# Writing
+new_post_name: :title.md
+default_layout: post
+titlecase: false
+external_link:
+  enable: true
+  field: site
+  exclude: ''
+filename_case: 0
+render_drafts: false
+post_asset_folder: false
+relative_link: false
+future: true
+syntax_highlighter: highlight.js
+highlight:
+  line_number: true
+  auto_detect: false
+  tab_replace: ''
+  wrap: true
+  hljs: false
+prismjs:
+  preprocess: true
+  line_number: true
+  tab_replace: ''
+
+# Home page setting
+index_generator:
+  path: ''
+  per_page: 20
+  order_by: -date
+
+# Category & Tag
+default_category: uncategorized
+category_map:
+  - 孕期: pregnancy
+  - 0-1岁: 0-1
+  - 1-3岁: 1-3
+  - 3-6岁: 3-6
+  - 喂养: feeding
+  - 睡眠: sleep
+  - 健康: health
+  - 教育: education
+  - 发育: development
+  - 护理: care
+  - 心理: psychology
+  - 早产: preterm
+  - 用品: products
+  - 家庭: family
+tag_map:
+
+# Metadata elements
+meta_generator: true
+
+# Date / Time format
+date_format: YYYY-MM-DD
+time_format: HH:mm:ss
+updated_option: 'mtime'
+
+# Pagination
+per_page: 20
+pagination_dir: page
+
+# Include / Exclude file(s)
+include:
+exclude:
+ignore:
+
+# Extensions
+theme: butterfly
+
+# Deployment
+deploy:
+  type: git
+  repo: https://github.com/yqdaddy/twins-ren.git
+  branch: gh-pages

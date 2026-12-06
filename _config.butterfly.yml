@@ -1,0 +1,245 @@
+# twins.ren Butterfly 主题配置
+# 按照 UI 规范配置
+
+# 导航菜单
+menu:
+  分类: /categories/ || mdi:folder-outline
+  资源: /resources/ || mdi:link-variant
+  关于: /about/ || mdi:information-outline
+
+# 主题色
+theme_color:
+  enable: true
+  main: "#3A9D9D"
+  paginator: "#2D7A7A"
+  button_hover: "#2D7A7A"
+  text_selection: "#3A9D9D"
+
+# 代码高亮
+highlight_theme: mac
+
+# 导航栏
+nav:
+  back_to_top: true
+
+# 页脚
+footer:
+  owner:
+    enable: true
+    since: 2026
+    name: twins.ren
+  custom_text: 双胞胎育儿百科与资源导航
+
+# 首页配置
+index:
+  path: /
+  layout: page
+
+# 文章配置
+post:
+  meta:
+    author: false
+    date: true
+    categories: true
+    tags: true
+
+# 侧栏
+aside:
+  enable: true
+  position: right
+  card_author: false
+  card_announcement: false
+  card_categories: true
+  card_tags: true
+  card_archives: false
+
+# 搜索
+search:
+  enable: true
+  path: search.xml
+  field: post
+  content: true
+
+# 图标使用 Iconify
+iconfont: iconify
+
+# 自定义 CSS 注入
+inject:
+  head:
+    - |
+      <style>
+      /* 覆盖 Butterfly 默认配色为 twins.ren 色板 */
+      :root {
+        --theme-color: #3A9D9D;
+        --theme-color-strong: #2D7A7A;
+        --theme-color-soft: #E5F3F3;
+        --bg-color: #FAFCFC;
+        --text-color: #1A2E2E;
+        --text-secondary: #4A6666;
+        --text-tertiary: #6A8888;
+        --border-color: #D8E4E4;
+        --card-bg: #FFFFFF;
+        --hl-color: #1A2E2E;
+        --hl-bg: #F0F5F5;
+        --btn-bg: #2D7A7A;
+        --btn-color: #F8FCFC;
+        --btn-hover-bg: #3A9D9D;
+        --btn-hover-color: #FFFFFF;
+        --link-color: #2D7A7A;
+        --link-hover-color: #3A9D9D;
+        --pseudo-odder: #3A9D9D;
+        --line-color: #D8E4E4;
+      }
+
+      /* 全站字体栈 */
+      body {
+        font-family: "SF Pro Display", "Segoe UI", "PingFang SC",
+                     "HarmonyOS Sans SC", "MiSans", "Source Han Sans SC",
+                     "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        background-color: #FAFCFC;
+        color: #1A2E2E;
+      }
+
+      /* 导航栏样式 */
+      #nav {
+        background: rgba(250, 252, 252, 0.95);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid #D8E4E4;
+      }
+
+      #nav .site-name {
+        color: #1A2E2E;
+        font-weight: 600;
+      }
+
+      #nav a:hover, #nav a.active {
+        color: #2D7A7A;
+      }
+
+      #nav a.active::after {
+        background-color: #3A9D9D;
+      }
+
+      /* 紧凑卡片布局 */
+      .card {
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 12px;
+        border: 1px solid #D8E4E4;
+        background: #FFFFFF;
+      }
+
+      @media (min-width: 768px) {
+        .card {
+          padding: 16px;
+          margin-bottom: 16px;
+        }
+      }
+
+      /* 搜索框样式 */
+      .search-input {
+        border-radius: 8px;
+        border: 1px solid #B8CCCC;
+        background: #FFFFFF;
+      }
+
+      .search-input:focus {
+        border-color: #3A9D9D;
+        box-shadow: 0 0 0 2px rgba(58, 157, 157, 0.2);
+      }
+
+      /* 分类 pill 样式 */
+      .category-pill,
+      .tag-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0 12px;
+        height: 36px;
+        border-radius: 18px;
+        background: #F0F5F5;
+        color: #1A2E2E;
+        font-size: 13px;
+        transition: all 0.15s ease;
+        border: none;
+      }
+
+      .category-pill:hover,
+      .tag-pill:hover,
+      .category-pill.active,
+      .tag-pill.active {
+        background: #3A9D9D;
+        color: white;
+      }
+
+      /* 按钮样式 */
+      .btn-beautify {
+        background-color: #2D7A7A;
+        color: #F8FCFC;
+        border-radius: 8px;
+        border: none;
+      }
+
+      .btn-beautify:hover {
+        background-color: #3A9D9D;
+        color: #FFFFFF;
+      }
+
+      /* 链接样式 */
+      a {
+        color: #2D7A7A;
+      }
+
+      a:hover {
+        color: #3A9D9D;
+      }
+
+      /* 页脚样式 */
+      #footer {
+        background: #F0F5F5;
+        border-top: 1px solid #D8E4E4;
+      }
+
+      /* 卡片悬浮效果 */
+      .recent-post-item:hover,
+      .card:hover {
+        box-shadow: 0 3px 8px rgba(26, 46, 46, 0.08);
+        transform: translateY(-2px);
+        transition: all 0.15s ease;
+      }
+
+      /* 标题样式 */
+      h1, h2, h3, h4, h5, h6 {
+        color: #1A2E2E;
+      }
+
+      /* 副标题 */
+      .site-subtitle {
+        color: #4A6666;
+      }
+
+      /* 分页器 */
+      .pagination .page-number {
+        border-radius: 8px;
+      }
+
+      .pagination .page-number:hover {
+        background: #E5F3F3;
+      }
+
+      .pagination .page-number.current {
+        background: #3A9D9D;
+        border-color: #3A9D9D;
+      }
+
+      /* 移动端适配 */
+      @media (max-width: 640px) {
+        body {
+          font-size: 15px;
+        }
+
+        .card {
+          border-radius: 12px;
+          padding: 12px;
+        }
+      }
+      </style>
