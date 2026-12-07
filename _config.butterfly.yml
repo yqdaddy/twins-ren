@@ -1,15 +1,14 @@
 # twins.ren Butterfly 主题配置
-# 按照 UI 规范配置
+# 按照 docs/twins-ren-ui-spec.md UI 规范配置
 
-# 导航菜单
+# 导航菜单（使用 FontAwesome 图标）
 menu:
   首页: / || fas fa-home
   分类: /categories/ || fas fa-folder
   资源: /resources/ || fas fa-link
   关于: /about/ || fas fa-info-circle
-  文章: /posts/ || fas fa-newspaper
 
-# 主题色
+# 主题色（湖水青 #3A9D9D）
 theme_color:
   enable: true
   main: "#3A9D9D"
@@ -20,15 +19,20 @@ theme_color:
 # 代码高亮
 highlight_theme: mac
 
+# 首页配置
+index:
+  path: /
+  layout: page
+
 # 页脚
 footer:
   owner:
     enable: true
     since: 2026
     name: twins.ren
-  custom_text: 双胞胎育儿百科与资源导航
+  custom_text: <span class="footer-tagline">双胞胎育儿百科与资源导航</span>
 
-# 文章 meta（Butterfly 实际键名为 post_meta）
+# 文章 meta
 post_meta:
   page:
     date_type: created
@@ -48,17 +52,72 @@ aside:
   card_tags: true
   card_archives: false
 
-# 搜索：本地搜索（索引由 hexo-generator-searchdb 生成 search.xml）
+# 搜索：本地搜索
 search:
   use: local_search
+
+# 文章页配置
+post:
+  toc:
+    enable: true
+    number: true
+  reward:
+    enable: false
+  related_post:
+    enable: true
+    limit: 6
+    date_type: created
+
+# 图片懒加载
+lazyload:
+  enable: true
 
 # 自定义 CSS 注入
 inject:
   head:
     - |
       <style>
-      /* 覆盖 Butterfly 默认配色为 twins.ren 色板 */
+      /* ============================================================
+         twins.ren 全局样式 - 基于 UI 规范
+         主色：湖水青 #3A9D9D
+         辅色：琥珀金 #D4A24A
+         ============================================================ */
+
+      /* 设计 Token */
       :root {
+        /* 色板 */
+        --color-primary: #3A9D9D;
+        --color-primary-strong: #2D7A7A;
+        --color-primary-soft: #E5F3F3;
+        --color-secondary: #D4A24A;
+        --color-secondary-strong: #B8892A;
+        --color-secondary-soft: #FBF3E1;
+        --color-accent: #7CB9A8;
+        --color-bg: #FAFCFC;
+        --color-surface: #FFFFFF;
+        --color-surface-alt: #F0F5F5;
+        --color-border: #D8E4E4;
+        --color-border-strong: #B8CCCC;
+        --color-text: #1A2E2E;
+        --color-text-secondary: #4A6666;
+        --color-text-tertiary: #6A8888;
+        --color-text-inverse: #F8FCFC;
+        --color-success: #2E8B57;
+        --color-warning: #C68A00;
+        --color-error: #C44536;
+
+        /* 阴影 */
+        --shadow-sm: 0 1px 2px rgba(26, 46, 46, 0.05);
+        --shadow-md: 0 3px 8px rgba(26, 46, 46, 0.08);
+        --shadow-lg: 0 8px 24px rgba(26, 46, 46, 0.10);
+
+        /* 圆角 */
+        --radius-card: 12px;
+        --radius-media: 8px;
+        --radius-pill: 999px;
+        --radius-input: 8px;
+
+        /* 覆盖 Butterfly 变量 */
         --theme-color: #3A9D9D;
         --theme-color-strong: #2D7A7A;
         --theme-color-soft: #E5F3F3;
@@ -68,156 +127,317 @@ inject:
         --text-tertiary: #6A8888;
         --border-color: #D8E4E4;
         --card-bg: #FFFFFF;
-        --hl-color: #1A2E2E;
-        --hl-bg: #F0F5F5;
         --btn-bg: #2D7A7A;
         --btn-color: #F8FCFC;
         --btn-hover-bg: #3A9D9D;
         --btn-hover-color: #FFFFFF;
         --link-color: #2D7A7A;
         --link-hover-color: #3A9D9D;
-        --pseudo-odder: #3A9D9D;
-        --line-color: #D8E4E4;
       }
 
-      /* 全站字体栈 */
+      /* 全站基础 */
       body {
         font-family: "SF Pro Display", "Segoe UI", "PingFang SC",
                      "HarmonyOS Sans SC", "MiSans", "Source Han Sans SC",
                      "Noto Sans SC", "Microsoft YaHei", sans-serif;
-        background-color: #FAFCFC;
-        color: #1A2E2E;
+        background-color: var(--color-bg);
+        color: var(--color-text);
+        line-height: 1.7;
       }
 
-      /* 导航栏样式 */
+      /* 链接 */
+      a {
+        color: var(--color-primary-strong);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
+        transition: color 0.15s ease;
+      }
+
+      a:hover {
+        color: var(--color-primary);
+      }
+
+      /* 导航栏 */
       #nav {
         background: rgba(250, 252, 252, 0.95);
         backdrop-filter: blur(8px);
-        border-bottom: 1px solid #D8E4E4;
+        border-bottom: 1px solid var(--color-border);
       }
 
       #nav .site-name {
-        color: #1A2E2E;
-        font-weight: 600;
+        color: var(--color-text);
+        font-weight: 700;
       }
 
-      #nav a:hover, #nav a.active {
-        color: #2D7A7A;
+      #nav a:hover,
+      #nav a.active {
+        color: var(--color-primary-strong);
       }
 
       #nav a.active::after {
-        background-color: #3A9D9D;
+        background-color: var(--color-primary);
       }
 
-      /* 紧凑卡片布局 */
-      .card {
-        border-radius: 12px;
-        padding: 12px;
-        margin-bottom: 12px;
-        border: 1px solid #D8E4E4;
-        background: #FFFFFF;
+      /* 页面标题 */
+      h1 {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--color-text);
+        line-height: 1.4;
       }
 
       @media (min-width: 768px) {
-        .card {
-          padding: 16px;
-          margin-bottom: 16px;
+        h1 {
+          font-size: 32px;
         }
       }
 
-      /* 搜索框样式 */
-      .search-input {
-        border-radius: 8px;
-        border: 1px solid #B8CCCC;
-        background: #FFFFFF;
+      h2 {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--color-text);
+        line-height: 1.5;
       }
 
-      .search-input:focus {
-        border-color: #3A9D9D;
-        box-shadow: 0 0 0 2px rgba(58, 157, 157, 0.2);
+      @media (min-width: 768px) {
+        h2 {
+          font-size: 24px;
+        }
       }
 
-      /* 分类 pill 样式 */
+      h3 {
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--color-text);
+      }
+
+      @media (min-width: 768px) {
+        h3 {
+          font-size: 19px;
+        }
+      }
+
+      /* 卡片基础 */
+      .card {
+        border-radius: var(--radius-card);
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+      }
+
+      .card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+        border-color: var(--color-primary);
+      }
+
+      /* 按钮 */
+      .btn-beautify {
+        background-color: var(--color-primary-strong);
+        color: var(--color-text-inverse);
+        border-radius: var(--radius-pill);
+        border: none;
+        transition: background-color 0.15s ease, transform 0.12s ease;
+      }
+
+      .btn-beautify:hover {
+        background-color: var(--color-primary);
+        color: var(--color-text-inverse);
+        transform: translateY(-2px);
+      }
+
+      /* 分类/标签 pill */
       .category-pill,
-      .tag-pill {
+      .tag-pill,
+      .tag a {
         display: inline-flex;
         align-items: center;
         padding: 0 12px;
         height: 36px;
-        border-radius: 18px;
-        background: #F0F5F5;
-        color: #1A2E2E;
+        border-radius: var(--radius-pill);
+        background: var(--color-surface-alt);
+        color: var(--color-text);
         font-size: 13px;
+        text-decoration: none;
         transition: all 0.15s ease;
         border: none;
       }
 
       .category-pill:hover,
       .tag-pill:hover,
-      .category-pill.active,
-      .tag-pill.active {
-        background: #3A9D9D;
-        color: white;
+      .tag a:hover {
+        background: var(--color-primary);
+        color: var(--color-text-inverse);
       }
 
-      /* 按钮样式 */
-      .btn-beautify {
-        background-color: #2D7A7A;
-        color: #F8FCFC;
-        border-radius: 8px;
-        border: none;
-      }
-
-      .btn-beautify:hover {
-        background-color: #3A9D9D;
-        color: #FFFFFF;
-      }
-
-      /* 链接样式 */
-      a {
-        color: #2D7A7A;
-      }
-
-      a:hover {
-        color: #3A9D9D;
-      }
-
-      /* 页脚样式 */
-      #footer {
-        background: #F0F5F5;
-        border-top: 1px solid #D8E4E4;
-      }
-
-      /* 卡片悬浮效果 */
-      .recent-post-item:hover,
-      .card:hover {
-        box-shadow: 0 3px 8px rgba(26, 46, 46, 0.08);
-        transform: translateY(-2px);
-        transition: all 0.15s ease;
-      }
-
-      /* 标题样式 */
-      h1, h2, h3, h4, h5, h6 {
-        color: #1A2E2E;
-      }
-
-      /* 副标题 */
-      .site-subtitle {
-        color: #4A6666;
-      }
-
-      /* 分页器 */
+      /* 分页 */
       .pagination .page-number {
         border-radius: 8px;
+        min-width: 40px;
+        height: 40px;
       }
 
       .pagination .page-number:hover {
-        background: #E5F3F3;
+        background: var(--color-primary-soft);
       }
 
       .pagination .page-number.current {
-        background: #3A9D9D;
-        border-color: #3A9D9D;
+        background: var(--color-primary-strong);
+        border-color: var(--color-primary-strong);
+      }
+
+      /* 页脚 */
+      #footer {
+        background: var(--color-surface-alt);
+        border-top: 1px solid var(--color-border);
+      }
+
+      #footer .footer-tagline {
+        color: var(--color-text-tertiary);
+      }
+
+      /* 文章页 */
+      .post-content {
+        font-size: 15px;
+        line-height: 1.8;
+        color: var(--color-text);
+      }
+
+      @media (min-width: 768px) {
+        .post-content {
+          font-size: 17px;
+          line-height: 1.9;
+        }
+      }
+
+      .post-content p {
+        margin-bottom: 1em;
+      }
+
+      .post-content h2 {
+        margin-top: 2em;
+        margin-bottom: 0.8em;
+        padding-bottom: 0.3em;
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      .post-content h3 {
+        margin-top: 1.5em;
+        margin-bottom: 0.5em;
+      }
+
+      .post-content ul,
+      .post-content ol {
+        padding-left: 1.5em;
+        margin-bottom: 1em;
+      }
+
+      .post-content li {
+        margin-bottom: 0.5em;
+      }
+
+      .post-content img {
+        border-radius: var(--radius-media);
+        margin: 1.5em auto;
+      }
+
+      .post-content code {
+        background: var(--color-surface-alt);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.9em;
+      }
+
+      .post-content pre {
+        background: #1e293b;
+        border-radius: var(--radius-media);
+        padding: 1em;
+        overflow-x: auto;
+      }
+
+      .post-content pre code {
+        background: transparent;
+        padding: 0;
+      }
+
+      /* 侧栏 */
+      .aside-content {
+        background: var(--color-surface);
+        border-radius: var(--radius-card);
+        border: 1px solid var(--color-border);
+        padding: 16px;
+      }
+
+      .card-archives ul,
+      .card-categories ul,
+      .card-tags ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      /* 相关文章 */
+      .relatedPosts {
+        margin-top: 2em;
+        padding-top: 1.5em;
+        border-top: 1px solid var(--color-border);
+      }
+
+      .relatedPosts .headline {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--color-text);
+      }
+
+      .relatedPosts-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      @media (min-width: 768px) {
+        .relatedPosts-list {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 16px;
+        }
+      }
+
+      .relatedPosts-list a {
+        display: block;
+        padding: 12px;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-card);
+        text-decoration: none;
+        transition: all 0.15s ease;
+      }
+
+      .relatedPosts-list a:hover {
+        box-shadow: var(--shadow-sm);
+        border-color: var(--color-primary);
+      }
+
+      .relatedPosts-list .title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-text);
+        line-height: 1.4;
+      }
+
+      /* 面包屑 */
+      .breadcrumb {
+        font-size: 13px;
+        color: var(--color-text-tertiary);
+        margin-bottom: 16px;
+      }
+
+      .breadcrumb a {
+        color: var(--color-text-tertiary);
+      }
+
+      .breadcrumb a:hover {
+        color: var(--color-primary-strong);
       }
 
       /* 移动端适配 */
@@ -226,9 +446,25 @@ inject:
           font-size: 15px;
         }
 
-        .card {
-          border-radius: 12px;
-          padding: 12px;
+        .post-content {
+          font-size: 15px;
+        }
+      }
+
+      /* 无障碍：焦点态 */
+      :focus-visible {
+        outline: 2px solid var(--color-primary-strong);
+        outline-offset: 2px;
+        border-radius: 2px;
+      }
+
+      /* 无障碍：动效偏好 */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
         }
       }
       </style>
