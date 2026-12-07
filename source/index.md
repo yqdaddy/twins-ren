@@ -61,8 +61,48 @@ type: home
   <div class="entries-section">
     <h2 class="section-title">热门百科</h2>
     <div class="entries-grid">
-      <p class="coming-soon">百科词条正在整理中，敬请期待...</p>
+      <a href="/双胞胎孕早期注意事项/" class="entry-card">
+        <span class="fas fa-heartbeat"></span>
+        <span class="entry-title">孕早期注意事项</span>
+        <span class="entry-tag">孕期</span>
+      </a>
+      <a href="/双胞胎孕期营养指南/" class="entry-card">
+        <span class="fas fa-apple-whole"></span>
+        <span class="entry-title">孕期营养指南</span>
+        <span class="entry-tag">孕期</span>
+      </a>
+      <a href="/双胞胎同时喂养技巧/" class="entry-card">
+        <span class="fas fa-baby"></span>
+        <span class="entry-title">同时喂养技巧</span>
+        <span class="entry-tag">喂养</span>
+      </a>
+      <a href="/双胞胎睡眠安排/" class="entry-card">
+        <span class="fas fa-moon"></span>
+        <span class="entry-title">睡眠安排</span>
+        <span class="entry-tag">睡眠</span>
+      </a>
+      <a href="/双胞胎用品选购指南/" class="entry-card">
+        <span class="fas fa-cart-shopping"></span>
+        <span class="entry-title">用品选购指南</span>
+        <span class="entry-tag">用品</span>
+      </a>
+      <a href="/双胞胎语言发展特点/" class="entry-card">
+        <span class="fas fa-comments"></span>
+        <span class="entry-title">语言发展特点</span>
+        <span class="entry-tag">发育</span>
+      </a>
+      <a href="/双胞胎公平感教育/" class="entry-card">
+        <span class="fas fa-scale-balanced"></span>
+        <span class="entry-title">公平感教育</span>
+        <span class="entry-tag">心理</span>
+      </a>
+      <a href="/双胞胎早产儿护理/" class="entry-card">
+        <span class="fas fa-hospital"></span>
+        <span class="entry-title">早产儿护理</span>
+        <span class="entry-tag">早产</span>
+      </a>
     </div>
+    <a href="/posts/" class="view-more">查看全部词条 →</a>
   </div>
 
   <!-- 外部资源 -->
@@ -76,7 +116,86 @@ type: home
           <p class="resource-desc">双胞胎育儿社区与文章</p>
           <span class="resource-url">sgguy.com</span>
         </div>
-        <span class="fas fa-up-right-from-square external-icon"></span>
+      </a>
+      <a href="http://www.shuangbaotai.com/" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon"><span class="fas fa-comments"></span></div>
+        <div class="resource-info">
+          <h3 class="resource-name">双胞胎联盟</h3>
+          <p class="resource-desc">双胞胎家庭门户网站</p>
+          <span class="resource-url">shuangbaotai.com</span>
+        </div>
+      </a>
+      <a href="https://www.douban.com/group/shuangbaotai/" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon"><span class="fas fa-comment-dots"></span></div>
+        <div class="resource-info">
+          <h3 class="resource-name">豆瓣双胞胎小组</h3>
+          <p class="resource-desc">活跃的双胞胎家长社区</p>
+          <span class="resource-url">douban.com</span>
+        </div>
+      </a>
+      <a href="https://www.zhihu.com/topic/19552747" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon"><span class="fas fa-question-circle"></span></div>
+        <div class="resource-info">
+          <h3 class="resource-name">知乎双胞胎话题</h3>
+          <p class="resource-desc">专家与家长问答讨论</p>
+          <span class="resource-url">zhihu.com</span>
+        </div>
+      </a>
+      <a href="http://www.chinamultifetal.org/" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon"><span class="fas fa-hospital"></span></div>
+        <div class="resource-info">
+          <h3 class="resource-name">中国双胎协作网</h3>
+          <p class="resource-desc">双胎医学研究协作组织</p>
+          <span class="resource-url">chinamultifetal.org</span>
+        </div>
+      </a>
+      <a href="https://www.babytree.com/community/shuangbaotai/" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon"><span class="fas fa-baby-carriage"></span></div>
+        <div class="resource-info">
+          <h3 class="resource-name">宝宝树双胞胎专区</h3>
+          <p class="resource-desc">孕期到学龄全覆盖</p>
+          <span class="resource-url">babytree.com</span>
+        </div>
+      </a>
+      <a href="https://www.babycenter.com/twins-calculator" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon"><span class="fas fa-calculator"></span></div>
+        <div class="resource-info">
+          <h3 class="resource-name">双胞胎孕期计算器</h3>
+          <p class="resource-desc">预产期与产检时间表</p>
+          <span class="resource-url">babycenter.com</span>
+        </div>
+      </a>
+      <a href="https://www.who.int/tools/child-growth-standards" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon"><span class="fas fa-chart-line"></span></div>
+        <div class="resource-info">
+          <h3 class="resource-name">儿童生长曲线</h3>
+          <p class="resource-desc">WHO 生长标准追踪</p>
+          <span class="resource-url">who.int</span>
+        </div>
+      </a>
+      <a href="https://www.twinsmagazine.com/" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon"><span class="fas fa-newspaper"></span></div>
+        <div class="resource-info">
+          <h3 class="resource-name">Twins Magazine</h3>
+          <p class="resource-desc">美国双胞胎家庭杂志</p>
+          <span class="resource-url">twinsmagazine.com</span>
+        </div>
+      </a>
+      <a href="https://www.twiniversity.com/" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon"><span class="fas fa-graduation-cap"></span></div>
+        <div class="resource-info">
+          <h3 class="resource-name">Twiniversity</h3>
+          <p class="resource-desc">双胞胎家庭在线教育</p>
+          <span class="resource-url">twiniversity.com</span>
+        </div>
+      </a>
+      <a href="https://twinstrust.org/" target="_blank" rel="noopener noreferrer" class="resource-card">
+        <div class="resource-icon"><span class="fas fa-hand-holding-heart"></span></div>
+        <div class="resource-info">
+          <h3 class="resource-name">Twin Trust (UK)</h3>
+          <p class="resource-desc">英国双胞胎支持组织</p>
+          <span class="resource-url">twinstrust.org</span>
+        </div>
       </a>
     </div>
     <a href="/resources/" class="view-more">查看全部资源 →</a>
@@ -176,6 +295,47 @@ type: home
   padding: 48px 24px;
   background: #F0F5F5;
   border-radius: 12px;
+}
+
+/* 词条卡片样式 */
+.entry-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 12px;
+  background: #FFFFFF;
+  border: 1px solid #D8E4E4;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+
+.entry-card:hover {
+  box-shadow: 0 3px 8px rgba(26, 46, 46, 0.08);
+  transform: translateY(-2px);
+  border-color: #3A9D9D;
+}
+
+.entry-card .fas {
+  font-size: 28px;
+  color: #3A9D9D;
+  margin-bottom: 10px;
+}
+
+.entry-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A2E2E;
+  margin-bottom: 6px;
+}
+
+.entry-tag {
+  font-size: 11px;
+  color: #6A8888;
+  background: #F0F5F5;
+  padding: 2px 8px;
+  border-radius: 10px;
 }
 
 /* 资源区块 */
