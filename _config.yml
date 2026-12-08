@@ -62,23 +62,28 @@ index_generator:
   order_by: -date
 
 # Category & Tag
+# 分类映射：12 个主题（categories 只放主题）
 default_category: uncategorized
 category_map:
-  孕期: pregnancy
-  0-1岁: 0-1
-  1-3岁: 1-3
-  3-6岁: 3-6
+  孕期保健: pregnancy
   喂养: feeding
   睡眠: sleep
   健康: health
-  教育: education
-  发育: development
   护理: care
+  发育: development
+  教育: education
   心理: psychology
   早产: preterm
   用品: products
   家庭: family
+  日常安排: routine
+
+# 标签映射：4 个阶段（tags 第一个为阶段）
 tag_map:
+  孕期: pregnancy
+  0-1岁: 0-1
+  1-3岁: 1-3
+  3-6岁: 3-6
 
 # Metadata elements
 meta_generator: true
