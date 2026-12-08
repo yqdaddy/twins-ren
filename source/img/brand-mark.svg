@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>twins.ren 品牌标记</title>
+  <desc>成对不雷同：两个等宽圆角矩形，一个湖水青、一个琥珀金，高度不同但同基线</desc>
+  <!-- 形状 A：湖水青，高一些 -->
+  <rect x="9" y="10" width="20" height="44" rx="10" fill="#3A9D9D"/>
+  <!-- 形状 B：琥珀金（深琥珀 #B8892A），矮一些，同基线 -->
+  <rect x="35" y="18" width="20" height="36" rx="10" fill="#B8892A"/>
+</svg>

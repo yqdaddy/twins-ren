@@ -1,0 +1,222 @@
+[
+  {
+    "group": "社区与交流",
+    "name": "孖仔帮",
+    "url": "https://sgguy.com/",
+    "desc": "双胞胎与早产儿家庭育儿社区，分享真实带娃经验与实用工具",
+    "lang": "zh",
+    "owner": "个人自媒体",
+    "status": 200,
+    "final_url": "https://sgguy.com/",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "社区与交流",
+    "name": "国际母乳会",
+    "url": "https://www.muruhui.org/",
+    "desc": "国际母乳会中文社区，提供母乳妈妈聚会、哺乳咨询与双胞胎哺乳指南",
+    "lang": "zh",
+    "owner": "社区",
+    "status": 200,
+    "final_url": "https://www.muruhui.org/",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "社区与交流",
+    "name": "台湾早产儿基金会",
+    "url": "https://www.pbf.org.tw/",
+    "desc": "台湾早产儿公益基金会，提供高危妊娠安胎、极低体重儿追踪与卫教资源",
+    "lang": "zh",
+    "owner": "社区",
+    "status": 200,
+    "final_url": "https://www.pbf.org.tw/",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "社区与交流",
+    "name": "Twins Trust",
+    "url": "https://twinstrust.org/",
+    "desc": "英国双胎与三胎公益支持组织，提供孕期至青少年分阶段建议与求助热线",
+    "lang": "en",
+    "owner": "社区",
+    "status": 200,
+    "final_url": "https://twinstrust.org/",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "社区与交流",
+    "name": "加拿大多胎家庭支持",
+    "url": "https://www.multiplebirths.ca/",
+    "desc": "加拿大多胞胎家庭志愿者支持组织，提供本地分会联结与育儿资源",
+    "lang": "en",
+    "owner": "社区",
+    "status": 200,
+    "final_url": "https://www.multiplebirths.ca/",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "工具与计算器",
+    "name": "WHO 儿童生长标准",
+    "url": "https://www.who.int/tools/child-growth-standards",
+    "desc": "WHO 儿童生长标准官网，提供 0 至 5 岁生长曲线图及 5 至 19 岁参考",
+    "lang": "en",
+    "owner": "官方机构",
+    "status": 200,
+    "final_url": "https://www.who.int/tools/child-growth-standards",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "工具与计算器",
+    "name": "Fenton 早产儿计算",
+    "url": "https://peditools.org/growth/?calc=fenton_2013",
+    "desc": "Fenton 2013 早产儿生长曲线计算器，计算 22.5 至 50 周体重身长头围百分位",
+    "lang": "en",
+    "owner": "个人自媒体",
+    "status": 200,
+    "final_url": "https://peditools.org/growth/?calc=fenton_2013",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "工具与计算器",
+    "name": "早产儿胎龄计算器",
+    "url": "https://peditools.org/dates/",
+    "desc": "PediTools 早产儿胎龄计算器，输入出生日期与胎龄即算出日龄与矫正胎龄",
+    "lang": "en",
+    "owner": "个人自媒体",
+    "status": 200,
+    "final_url": "https://peditools.org/dates/",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "工具与计算器",
+    "name": "NHS 预产期计算器",
+    "url": "https://www.nhs.uk/pregnancy/finding-out/due-date-calculator/",
+    "desc": "英国 NHS 官方预产期计算器，按末次月经推算孕周与预产期",
+    "lang": "en",
+    "owner": "官方机构",
+    "status": 200,
+    "final_url": "https://www.nhs.uk/pregnancy/finding-out/due-date-calculator/",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "专家与机构",
+    "name": "上海一妇婴胎儿医学科",
+    "url": "https://www.51mch.com/department/intro/id/104/pid/149",
+    "desc": "上海市第一妇婴保健院胎儿医学科，牵头撰写双胎妊娠等国家级临床指南与共识",
+    "lang": "zh",
+    "owner": "官方机构",
+    "status": 200,
+    "final_url": "https://www.51mch.com/department/intro/id/104/pid/149",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "专家与机构",
+    "name": "浙大妇院产科",
+    "url": "https://www.womanhospital.cn/list/fc3de742dc714fdb88362230ed70bd28.html",
+    "desc": "浙江大学医学院附属妇产科医院产科，浙江省胎儿医学中心，含复杂性双胎专家",
+    "lang": "zh",
+    "owner": "官方机构",
+    "status": 200,
+    "final_url": "https://www.womanhospital.cn/list/fc3de742dc714fdb88362230ed70bd28.html",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "专家与机构",
+    "name": "默沙东多胎妊娠指南",
+    "url": "https://www.msdmanuals.cn/home/women-s-health-issues/normal-pregnancy/multiple-pregnancy",
+    "desc": "默沙东诊疗手册大众版多胎妊娠条目，医学专家同行评审，讲风险、诊断与管理",
+    "lang": "zh",
+    "owner": "商业站点",
+    "status": 200,
+    "final_url": "https://www.msdmanuals.cn/home/women-s-health-issues/normal-pregnancy/multiple-pregnancy",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "专家与机构",
+    "name": "香港卫生署儿童健康",
+    "url": "https://www.fhs.gov.hk/sc_chi/health_info/child.html",
+    "desc": "香港卫生署家庭健康服务简体中文频道，覆盖 0 至 6 岁喂哺营养与发展指南",
+    "lang": "zh",
+    "owner": "官方机构",
+    "status": 200,
+    "final_url": "https://www.fhs.gov.hk/sc_chi/health_info/child.html",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "专家与机构",
+    "name": "WHO 早产实况报道",
+    "url": "https://www.who.int/zh/news-room/fact-sheets/detail/preterm-birth",
+    "desc": "世卫组织中文官方早产实况报道，列明多胎妊娠为早产成因及早产分级标准",
+    "lang": "zh",
+    "owner": "官方机构",
+    "status": 200,
+    "final_url": "https://www.who.int/zh/news-room/fact-sheets/detail/preterm-birth",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "专家与机构",
+    "name": "NHS 双胞胎孕产指南",
+    "url": "https://www.nhs.uk/pregnancy/your-pregnancy-care/pregnant-with-twins/",
+    "desc": "英国 NHS 官方双胞胎孕产页，讲解双胎成因、12 周胎盘筛查与支持途径",
+    "lang": "en",
+    "owner": "官方机构",
+    "status": 200,
+    "final_url": "https://www.nhs.uk/pregnancy/your-pregnancy-care/pregnant-with-twins/",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "专家与机构",
+    "name": "国际双胎研究学会",
+    "url": "https://twinstudies.org/",
+    "desc": "国际双胎研究学会官网，发布双胞胎学术研究成果与国际会议信息",
+    "lang": "en",
+    "owner": "官方机构",
+    "status": 200,
+    "final_url": "https://twinstudies.org/",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "国际资源",
+    "name": "Twins 杂志",
+    "url": "https://twinsmagazine.com/",
+    "desc": "双胞胎家庭专业杂志，1984 年创刊，覆盖双胎孕期到育儿资讯",
+    "lang": "en",
+    "owner": "商业站点",
+    "status": 200,
+    "final_url": "https://twinsmagazine.com/",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "国际资源",
+    "name": "Twiniversity",
+    "url": "https://www.twiniversity.com/",
+    "desc": "双胞胎家长创办的在线社区，提供双胎育儿课程、文章与家庭支持",
+    "lang": "en",
+    "owner": "商业站点",
+    "status": 200,
+    "final_url": "https://www.twiniversity.com/",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "国际资源",
+    "name": "澳洲多胞胎协会",
+    "url": "https://www.amba.org.au/",
+    "desc": "澳大利亚多胞胎协会，为双胎与多胎家庭提供支持、资讯与社区联结",
+    "lang": "en",
+    "owner": "社区",
+    "status": 200,
+    "final_url": "https://www.amba.org.au/",
+    "verified_on": "2026-12-08"
+  },
+  {
+    "group": "国际资源",
+    "name": "澳洲多胎育儿专题",
+    "url": "https://www.pregnancybirthbaby.org.au/babies/multiple-babies",
+    "desc": "澳大利亚政府资助的官方健康平台多胎专题，涵盖孕期、喂养与多胎育儿",
+    "lang": "en",
+    "owner": "官方机构",
+    "status": 200,
+    "final_url": "https://www.pregnancybirthbaby.org.au/babies/multiple-babies",
+    "verified_on": "2026-12-08"
+  }
+]
