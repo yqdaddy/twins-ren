@@ -29,7 +29,9 @@
     try {
       var u = new URL(href, window.location.origin);
       if (u.origin !== window.location.origin) return null;
-      var p = decodeURIComponent(u.pathname).replace(/^\/+|\/+$/g, '');
+      var p = decodeURIComponent(u.pathname)
+        .replace(/\/index\.html$/i, '')
+        .replace(/^\/+|\/+$/g, '');
       return p || null;
     } catch (e) {
       return null;
@@ -109,7 +111,7 @@
 
   /* 3. 阶段选择器记忆 */
   function initStageMemory() {
-    var stageMatch = window.location.pathname.match(/^\/tags\/(pregnancy|0-1|1-3|3-6)\/?$/);
+    var stageMatch = window.location.pathname.match(/^\/tags\/(pregnancy|0-1|1-3|3-6)(?:\/page\/\d+)?\/?$/);
     if (stageMatch) {
       safeSet(STAGE_KEY, stageMatch[1]);
     }
@@ -144,11 +146,15 @@
   }
 
   function saveReadSlug(slug) {
-    if (!slug) return;
+    if (typeof slug !== 'string' || !slug) return;
+    var normalizedSlug = slug.replace(/\/index\.html$/i, '').replace(/^\/+|\/+$/g, '');
+    if (!normalizedSlug) return;
     var list = getReadList().filter(function (item) {
-      return item !== slug && item.replace(/^\/+|\/+$/g, '') !== slug;
+      if (typeof item !== 'string' || !item) return false;
+      var normalizedItem = item.replace(/\/index\.html$/i, '').replace(/^\/+|\/+$/g, '');
+      return item !== normalizedSlug && normalizedItem !== normalizedSlug;
     });
-    list.unshift(slug);
+    list.unshift(normalizedSlug);
     if (list.length > MAX_READ_ITEMS) {
       list = list.slice(0, MAX_READ_ITEMS);
     }
@@ -238,7 +244,7 @@
     readList.forEach(function (item) {
       if (typeof item === 'string' && item) {
         readSet.add(item);
-        readSet.add(item.replace(/^\/+|\/+$/g, ''));
+        readSet.add(item.replace(/\/index\.html$/i, '').replace(/^\/+|\/+$/g, ''));
       }
     });
 
@@ -311,12 +317,59 @@
       }
     }
 
+    var TOPIC_SLUG_TO_NAME = {
+      pregnancy: '孕期保健',
+      feeding: '喂养',
+      sleep: '睡眠',
+      health: '健康',
+      care: '护理',
+      development: '发育',
+      education: '教育',
+      psychology: '心理',
+      preterm: '早产',
+      products: '用品',
+      family: '家庭',
+      routine: '日常安排'
+    };
+    var STAGE_NAME_TO_SLUG = {
+      '孕期': 'pregnancy',
+      '0-1岁': '0-1',
+      '1-3岁': '1-3',
+      '3-6岁': '3-6'
+    };
+
+    function hasFilterOption(type, value) {
+      var btns = container.querySelectorAll('.filter-pill[data-filter-type="' + type + '"]');
+      for (var i = 0; i < btns.length; i++) {
+        if (btns[i].getAttribute('data-filter-value') === value) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function resolveFilterValue(type, rawValue) {
+      if (typeof rawValue !== 'string' || !rawValue.trim()) return 'all';
+      var candidate = rawValue.trim();
+      if (hasFilterOption(type, candidate)) return candidate;
+      if (type === 'topic') {
+        var mappedTopic = TOPIC_SLUG_TO_NAME[candidate.toLowerCase()];
+        if (mappedTopic && hasFilterOption('topic', mappedTopic)) return mappedTopic;
+      }
+      if (type === 'stage') {
+        var mappedStage = STAGE_NAME_TO_SLUG[candidate];
+        if (mappedStage && hasFilterOption('stage', mappedStage)) return mappedStage;
+      }
+      return 'all';
+    }
+
     function setActive(type, value) {
-      if (type === 'topic') activeTopic = value;
-      if (type === 'stage') activeStage = value;
+      var safeValue = resolveFilterValue(type, value);
+      if (type === 'topic') activeTopic = safeValue;
+      if (type === 'stage') activeStage = safeValue;
       var btns = container.querySelectorAll('.filter-pill[data-filter-type="' + type + '"]');
       btns.forEach(function (b) {
-        var isMatch = b.getAttribute('data-filter-value') === value;
+        var isMatch = b.getAttribute('data-filter-value') === safeValue;
         b.classList.toggle('is-active', isMatch);
         b.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
       });
@@ -338,13 +391,13 @@
       });
     }
 
-    // 支持 URL query 初始筛选
+    // 支持 URL query 初始筛选（校验命中真实按钮，未命中回退 all）
     try {
       var params = new URLSearchParams(window.location.search);
       var qTopic = params.get('topic');
       var qStage = params.get('stage');
-      if (qTopic) setActive('topic', qTopic);
-      if (qStage) setActive('stage', qStage);
+      if (qTopic !== null) setActive('topic', qTopic);
+      if (qStage !== null) setActive('stage', qStage);
     } catch (e) {
       // 忽略异常参数
     }

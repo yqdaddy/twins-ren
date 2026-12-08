@@ -37,6 +37,26 @@ const EXPECTED_TOPIC_NAMES = new Set([
 const EXPECTED_STAGE_SLUGS = ['pregnancy', '0-1', '1-3', '3-6'];
 const EXPECTED_STAGE_NAMES = new Set(['孕期', '0-1岁', '1-3岁', '3-6岁']);
 
+// 广告槽合规白名单：仅允许「用品」分类词条输出 hidden 的 featured-slot
+const ALLOWED_AD_TOPICS = new Set(['用品']);
+
+// 允许外链的 <link rel>（非静态资源加载型）
+const NON_RESOURCE_LINK_RELS = new Set([
+  'canonical',
+  'alternate',
+  'openid',
+  'author',
+  'license',
+  'prev',
+  'next',
+  'me',
+  'pingback',
+  'webmention'
+]);
+
+// 禁止加载外部静态资源的 src 标签集合
+const STATIC_SRC_TAGS = new Set(['script', 'img', 'iframe', 'source', 'video', 'audio', 'embed']);
+
 const REQUIRED_PATHS = [
   'index.html',
   'stories/index.html',
@@ -45,6 +65,8 @@ const REQUIRED_PATHS = [
   'posts/index.html',
   'categories/index.html',
   'tags/index.html',
+  'CNAME',
+  '.nojekyll',
   'robots.txt',
   'sitemap.xml',
   'search.xml',
@@ -83,6 +105,54 @@ function walkFiles(dir, predicate, out = []) {
     }
   }
   return out;
+}
+
+function stripScriptAndStyleBody(html) {
+  return html
+    .replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2')
+    .replace(/(<style\b[^>]*>)[\s\S]*?(<\/style>)/gi, '$1$2');
+}
+
+function parseTagAttrs(attrsStr) {
+  // 剔除内联事件处理属性（如 onerror="this.src=..."），防止误覆盖真实 src/href
+  const cleaned = attrsStr.replace(
+    /(^|\s)on[a-z0-9_-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/gi,
+    '$1'
+  );
+  const attrs = {};
+  // 仅匹配前导空白或起始处的合法属性名，且按 HTML 规范仅保留同名属性首次出现的值
+  const attrRe = /(?:^|\s)([a-zA-Z_:][a-zA-Z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  let m;
+  while ((m = attrRe.exec(cleaned)) !== null) {
+    const key = m[1].toLowerCase();
+    if (!(key in attrs)) {
+      attrs[key] = m[2] ?? m[3] ?? m[4] ?? '';
+    }
+  }
+  return attrs;
+}
+
+function decodeHtmlEntitiesBasic(str) {
+  return String(str)
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => {
+      const code = parseInt(hex, 16);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&#(\d+);?/g, (_, dec) => {
+      const code = parseInt(dec, 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&colon;/gi, ':')
+    .replace(/&tab;/gi, '\t')
+    .replace(/&newline;/gi, '\n');
+}
+
+function isDangerousProtocol(rawUrl) {
+  if (!rawUrl) return false;
+  const normalized = decodeHtmlEntitiesBasic(rawUrl)
+    .replace(/[\x00-\x20]+/g, '')
+    .toLowerCase();
+  return /^(javascript:|vbscript:|data:text\/html)/i.test(normalized);
 }
 
 function resolvePublicTarget(rawUrl, fromHtmlFile) {
@@ -124,7 +194,7 @@ function isExternalOrIgnoredHref(url) {
   if (!url) return true;
   const trimmed = url.trim();
   if (!trimmed || trimmed.startsWith('#')) return true;
-  return /^(https?:|\/\/|mailto:|tel:|javascript:|data:)/i.test(trimmed);
+  return /^(https?:|\/\/|mailto:|tel:|javascript:|vbscript:|data:)/i.test(trimmed);
 }
 
 // 0) 确认 public 目录存在
@@ -147,19 +217,22 @@ if (!fs.existsSync(faCssPath)) {
   }
 }
 
-// 2) 扫描全部 HTML 文件：死链 + 外部资源 + FA 图标 + 占位符与邮箱残留
+// 2) 扫描全部 HTML 文件：死链 + 危险协议 + 外部静态资源 + target=_blank 安全 + FA 图标 + 占位符与广告白名单
 const htmlFiles = walkFiles(PUBLIC_DIR, f => f.endsWith('.html'));
 let checkedInternalLinks = 0;
 let checkedFaTokens = 0;
-
-const linkTagRe = /<(a|img|link|script)\b([^>]*)>/gi;
-const attrRe = /\b(href|src|rel)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
-const classTagRe = /<[a-z][a-z0-9-]*\b[^>]*\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi;
+let checkedBlankLinks = 0;
 let renderedPostPages = 0;
+let adAllowedPosts = 0;
+let adBlockedPosts = 0;
+
+const allTagRe = /<([a-z][a-z0-9-]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+const classTagRe = /<[a-z][a-z0-9-]*\b[^>]*\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi;
 
 for (const file of htmlFiles) {
-  const relFile = path.relative(PUBLIC_DIR, file);
+  const relFile = path.relative(PUBLIC_DIR, file).split(path.sep).join('/');
   const html = fs.readFileSync(file, 'utf8');
+  const htmlNoBodyScripts = stripScriptAndStyleBody(html);
 
   // 2a) 禁止 jsdelivr / busuanzi
   if (/cdn\.jsdelivr\.net|busuanzi\.ibruce\.info|busuanzi_value_/i.test(html)) {
@@ -174,57 +247,143 @@ for (const file of htmlFiles) {
     fail('旧信息残留', `${relFile} 仍包含未确认的 contact@twins.ren`);
   }
 
-  // 2b-2) 词条详情页结构校验：唯一免责声明 + 无旧免责残留 + hidden 广告槽
+  // 2b-1) 主题页/阶段页（含分页）标题与导览卡完整性校验
+  const catPageMatch = relFile.match(/^categories\/([^/]+)\/(?:page\/\d+\/)?index\.html$/);
+  if (catPageMatch && EXPECTED_TOPIC_SLUGS.includes(catPageMatch[1])) {
+    if (/<title>分类:\s*/.test(html)) {
+      fail('分页标题', `${relFile} 仍保留未替换的 <title>分类: ...`);
+    }
+    if (!html.includes('class="topic-intro"')) {
+      fail('主题导览缺失', `${relFile} 缺少 .topic-intro 导览卡`);
+    }
+  }
+  const stagePageMatch = relFile.match(/^tags\/([^/]+)\/(?:page\/\d+\/)?index\.html$/);
+  if (stagePageMatch && EXPECTED_STAGE_SLUGS.includes(stagePageMatch[1])) {
+    if (/<title>标签:\s*/.test(html)) {
+      fail('分页标题', `${relFile} 仍保留未替换的 <title>标签: ...`);
+    }
+    if (!html.includes('class="stage-intro"')) {
+      fail('阶段导览缺失', `${relFile} 缺少 .stage-intro 导览卡`);
+    }
+  }
+
+  // 2b-2) 词条详情页结构校验：唯一免责声明 + 无旧免责残留 + 广告槽品类白名单
   if (html.includes('id="post"') && html.includes('id="article-container"')) {
     renderedPostPages += 1;
     const disclaimerCount = (html.match(/class="twins-disclaimer"/g) || []).length;
     if (disclaimerCount !== 1) {
       fail('免责声明数量', `${relFile} .twins-disclaimer 数量异常: ${disclaimerCount}（预期 1）`);
     }
-    if (/<blockquote>\s*<p>(?:<strong>)?免责声明(?:<\/strong>)?[：:]/.test(html)) {
-      fail('旧免责残留', `${relFile} 仍包含未清理的旧免责声明 blockquote`);
+    const blockquoteRe = /<blockquote\b[^>]*>(?:(?!<\/?blockquote\b)[\s\S])*?<\/blockquote>/gi;
+    let bqm;
+    while ((bqm = blockquoteRe.exec(html)) !== null) {
+      if (/(?:<strong>)?免责声明(?:<\/strong>)?[：:]/.test(bqm[0])) {
+        fail('旧免责残留', `${relFile} 仍包含未清理的旧免责声明 blockquote`);
+        break;
+      }
     }
-    if (!/<section\b[^>]*class="featured-slot"[^>]*\bhidden\b/.test(html)) {
-      fail('广告槽缺失', `${relFile} 缺少默认 hidden 的 section.featured-slot`);
+
+    // 解析词条分类并校验广告槽合规白名单
+    const postCats = [];
+    const catLinkRe = /<a\b[^>]*class="[^"]*\bpost-meta-categories\b[^"]*"[^>]*>([^<]+)<\/a>/gi;
+    let catM;
+    while ((catM = catLinkRe.exec(html)) !== null) {
+      const catName = catM[1].trim();
+      if (catName) postCats.push(catName);
+    }
+    if (postCats.length === 0) {
+      fail('词条分类', `${relFile} 未检测到渲染分类`);
+    } else {
+      const isAdAllowed = postCats.every(c => ALLOWED_AD_TOPICS.has(c));
+      const hasFeaturedSlot = /class="[^"]*\bfeatured-slot\b[^"]*"/i.test(html);
+      const hasHiddenFeaturedSlot =
+        /<section\b[^>]*class="[^"]*\bfeatured-slot\b[^"]*"[^>]*\bhidden\b/i.test(html) ||
+        /<section\b[^>]*\bhidden\b[^>]*class="[^"]*\bfeatured-slot\b[^"]*"/i.test(html);
+
+      if (isAdAllowed) {
+        adAllowedPosts += 1;
+        if (!hasHiddenFeaturedSlot) {
+          fail('广告槽缺失', `${relFile}（分类：${postCats.join('/')}）缺少默认 hidden 的 section.featured-slot`);
+        }
+      } else {
+        adBlockedPosts += 1;
+        if (hasFeaturedSlot) {
+          fail('广告槽违规', `${relFile}（分类：${postCats.join('/')}）禁止输出 featured-slot 广告占位槽`);
+        }
+      }
     }
   }
 
-  // 2c) 扫描 a/img/link/script 标签
+  // 2c) 扫描全量标签：危险协议 + 外部静态资源 + target=_blank rel + 站内链接存在性
   let tagMatch;
-  linkTagRe.lastIndex = 0;
-  while ((tagMatch = linkTagRe.exec(html)) !== null) {
+  allTagRe.lastIndex = 0;
+  while ((tagMatch = allTagRe.exec(htmlNoBodyScripts)) !== null) {
     const tag = tagMatch[1].toLowerCase();
-    const attrsStr = tagMatch[2];
-    const attrs = {};
-    let am;
-    attrRe.lastIndex = 0;
-    while ((am = attrRe.exec(attrsStr)) !== null) {
-      attrs[am[1].toLowerCase()] = am[2] ?? am[3] ?? am[4] ?? '';
+    const attrs = parseTagAttrs(tagMatch[2]);
+
+    // 危险协议拦截（所有标签的 href / src）
+    if (attrs.href && isDangerousProtocol(attrs.href)) {
+      fail('危险协议', `${relFile} <${tag} href> 含禁止协议: ${attrs.href.slice(0, 80)}`);
+    }
+    if (attrs.src && isDangerousProtocol(attrs.src)) {
+      fail('危险协议', `${relFile} <${tag} src> 含禁止协议: ${attrs.src.slice(0, 80)}`);
     }
 
-    const url = tag === 'a' || tag === 'link' ? attrs.href : attrs.src;
-    if (!url) continue;
-
-    // 禁止外部 script / stylesheet / preload 资源
-    if (tag === 'script' && /^(https?:)?\/\//i.test(url)) {
-      fail('外部脚本', `${relFile} 引用外部脚本: ${url}`);
-      continue;
-    }
-    if (
-      tag === 'link' &&
-      /\b(stylesheet|preload|prefetch|modulepreload)\b/i.test(attrs.rel || '') &&
-      /^(https?:)?\/\//i.test(url)
-    ) {
-      fail('外部样式/资源', `${relFile} 引用外部 ${attrs.rel}: ${url}`);
-      continue;
+    // target="_blank" 外链必须含 noopener（与 noreferrer）
+    if (tag === 'a' && (attrs.target || '').trim().toLowerCase() === '_blank') {
+      checkedBlankLinks += 1;
+      const relTokens = (attrs.rel || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!relTokens.includes('noopener')) {
+        fail('外链安全', `${relFile} <a target="_blank" href="${attrs.href || ''}"> 缺少 rel="noopener"`);
+      }
     }
 
-    // 站内链接存在性检查
-    if (!isExternalOrIgnoredHref(url)) {
-      checkedInternalLinks += 1;
-      const res = resolvePublicTarget(url, file);
-      if (!res.ok) {
-        fail('站内死链', `${relFile} -> <${tag}> ${url}（目标不存在: public/${res.target}）`);
+    // 外部静态资源禁令：<script src>、<img src>、<iframe src>、<source src> 等
+    if (STATIC_SRC_TAGS.has(tag) && attrs.src) {
+      const srcVal = attrs.src.trim();
+      if (/^(https?:)?\/\//i.test(srcVal)) {
+        fail('外部静态资源', `${relFile} <${tag}> 引用外部资源: ${srcVal}`);
+        continue;
+      }
+      if (!isExternalOrIgnoredHref(srcVal)) {
+        checkedInternalLinks += 1;
+        const res = resolvePublicTarget(srcVal, file);
+        if (!res.ok) {
+          fail('站内死链', `${relFile} -> <${tag}> ${srcVal}（目标不存在: public/${res.target}）`);
+        }
+      }
+    }
+
+    // <link href> 外部资源禁令（放行 canonical / alternate / openid 等非资源 rel）与站内存在性
+    if (tag === 'link' && attrs.href) {
+      const hrefVal = attrs.href.trim();
+      if (/^(https?:)?\/\//i.test(hrefVal)) {
+        const relTokens = (attrs.rel || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const isNonResourceLink =
+          relTokens.length > 0 && relTokens.every(r => NON_RESOURCE_LINK_RELS.has(r));
+        if (!isNonResourceLink) {
+          fail('外部静态资源', `${relFile} <link rel="${attrs.rel || ''}"> 引用外部资源: ${hrefVal}`);
+        }
+        continue;
+      }
+      if (!isExternalOrIgnoredHref(hrefVal)) {
+        checkedInternalLinks += 1;
+        const res = resolvePublicTarget(hrefVal, file);
+        if (!res.ok) {
+          fail('站内死链', `${relFile} -> <link> ${hrefVal}（目标不存在: public/${res.target}）`);
+        }
+      }
+    }
+
+    // <a href> 站内链接存在性检查（允许 http/https 外链）
+    if (tag === 'a' && attrs.href) {
+      const hrefVal = attrs.href.trim();
+      if (!isExternalOrIgnoredHref(hrefVal)) {
+        checkedInternalLinks += 1;
+        const res = resolvePublicTarget(hrefVal, file);
+        if (!res.ok) {
+          fail('站内死链', `${relFile} -> <a> ${hrefVal}（目标不存在: public/${res.target}）`);
+        }
       }
     }
   }
@@ -232,7 +391,7 @@ for (const file of htmlFiles) {
   // 2d) 扫描 Font Awesome 类名与 fa-weixin 仅限 fab/fa-brands
   let cm;
   classTagRe.lastIndex = 0;
-  while ((cm = classTagRe.exec(html)) !== null) {
+  while ((cm = classTagRe.exec(htmlNoBodyScripts)) !== null) {
     const classStr = cm[1] ?? cm[2] ?? '';
     if (!/\bfa-/.test(classStr)) continue;
     const tokens = classStr.trim().split(/\s+/);
@@ -381,7 +540,8 @@ function parseListField(fm, key) {
       .map(s => s.trim().replace(/^['"]|['"]$/g, ''))
       .filter(Boolean);
   }
-  const blockRe = new RegExp(`^${key}:\\s*\\r?\\n((?:[ \\t]+-\\s+.*\\r?\\n?)+)`, 'm');
+  // 兼容 0 缩进或有缩进的 YAML 块列表（如 `- 孕期` 或 `  - 孕期`）
+  const blockRe = new RegExp(`^${key}:\\s*\\r?\\n((?:[ \\t]*-\\s+.*\\r?\\n?)+)`, 'm');
   const blockMatch = fm.match(blockRe);
   if (blockMatch) {
     return blockMatch[1]
@@ -419,7 +579,9 @@ for (const postFile of postFiles) {
 // 6) 输出结果
 console.log('=== twins.ren 构建产物校验报告 ===');
 console.log(`扫描 HTML 页面: ${htmlFiles.length} 个（其中词条详情页 ${renderedPostPages} 篇）`);
+console.log(`广告槽合规校验: 白名单用品词条 ${adAllowedPosts} 篇（含 hidden 槽） / 非白名单词条 ${adBlockedPosts} 篇（零广告槽）`);
 console.log(`核验站内链接/资源: ${checkedInternalLinks} 条`);
+console.log(`核验 target="_blank" 安全属性: ${checkedBlankLinks} 条`);
 console.log(`核验 CSS 文件无外部依赖: ${cssFiles.length} 个`);
 console.log(`核验 Font Awesome 图标引用: ${checkedFaTokens} 处（FA 7.3.1 定义类 ${faDefinedClasses.size} 个）`);
 console.log(`核验词条 Front Matter: ${postFiles.length} 篇`);

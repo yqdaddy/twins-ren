@@ -3,11 +3,12 @@
 /**
  * twins.ren 构建期内容注入脚本（唯一 Hexo 插件脚本）
  * 职责：
- *  1) 主题页 (/categories/<slug>/)：标题替换 + 导览卡（含真实词条数与 AI 配图标识）+ 0 篇空状态
- *  2) 阶段页 (/tags/<slug>/)：仅 4 个阶段 slug 标题替换 + 导览卡 + 空状态，自由关键词 tag 不注入
+ *  1) 主题页 (/categories/<slug>/ 及分页)：标题替换 + 导览卡（含真实词条数与 AI 配图标识）+ 0 篇空状态
+ *  2) 阶段页 (/tags/<slug>/ 及分页)：仅 4 个阶段 slug 标题替换 + 导览卡 + 空状态，自由关键词 tag 不注入
  *  3) 首页 (/)：修正 title/description/OG + 统计数字 + 12 主题图文卡 + 最新 6 篇词条 + 6 条实战卡 + 资源分组与精选预览
- *  4) 词条详情页：去重旧免责 blockquote + .tag_share 后注入健康提醒与公众号导流卡 + .relatedPosts 后注入 hidden 广告槽
+ *  4) 词条详情页：去重正文旧免责 blockquote + #article-container 闭合后注入健康提醒与公众号导流卡 + 仅白名单分类注入 hidden 广告槽
  *  5) /stories/ 与 /resources/：构建期读取 source/_data/{stories,resources}.json 生成完整静态 HTML
+ *  6) 全站后处理：为所有 target="_blank" 外链补齐 rel="noopener noreferrer"
  */
 
 const fs = require('fs');
@@ -18,6 +19,9 @@ const HOME_DESC = '双胞胎家庭专属育儿百科与资源导航，覆盖孕�
 
 const DISCLAIMER_TEXT = '本站内容为双胞胎育儿经验分享，不构成医疗建议。婴幼儿健康问题请咨询专业儿科医生。';
 const WECHAT_CTA_TEXT = '关注公众号孖仔帮，加入双胞胎家长交流群，获取同月龄家长经验与《双胞胎待产包清单》';
+
+// 广告占位槽品类白名单：仅允许「用品」分类输出 featured-slot，健康/早产/孕期保健/喂养等敏感禁区绝不输出
+const ALLOWED_AD_TOPICS = new Set(['用品']);
 
 const TOPICS = [
   {
@@ -149,6 +153,54 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function safeDecodeURIComponent(str) {
+  try {
+    return decodeURIComponent(str);
+  } catch {
+    return String(str == null ? '' : str);
+  }
+}
+
+function safeDecodePath(rawPath) {
+  return String(rawPath || '')
+    .split('/')
+    .map(seg => safeDecodeURIComponent(seg))
+    .join('/');
+}
+
+function encodeInternalPath(slug) {
+  const encoded = String(slug || '')
+    .split('/')
+    .filter(Boolean)
+    .map(seg => encodeURIComponent(seg))
+    .join('/');
+  return encoded ? `/${encoded}/` : '/';
+}
+
+function sanitizeExternalUrl(url, context) {
+  const label = context ? ` (${context})` : '';
+  if (typeof url !== 'string') {
+    hexo.log.warn(`[twins-inject] 非法外链（非字符串）已回退 '#'${label}`);
+    return '#';
+  }
+  const trimmed = url.trim();
+  if (!trimmed) {
+    hexo.log.warn(`[twins-inject] 空外链已回退 '#'${label}`);
+    return '#';
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+    hexo.log.warn(`[twins-inject] 拦截非 http(s) 外链协议 "${parsed.protocol}" (${trimmed}) 已回退 '#'${label}`);
+    return '#';
+  } catch {
+    hexo.log.warn(`[twins-inject] 无效外链 URL "${trimmed}" 已回退 '#'${label}`);
+    return '#';
+  }
+}
+
 function loadJsonData(filename) {
   const fullPath = path.join(hexo.source_dir, '_data', filename);
   if (!fs.existsSync(fullPath)) return [];
@@ -169,17 +221,29 @@ function formatDate(d) {
   return dateObj.toISOString().slice(0, 10);
 }
 
-function getPostSlug(post) {
-  if (!post || !post.path) return '';
-  return decodeURIComponent(String(post.path)).replace(/^\/+|\/+$/g, '');
+function normalizePathKey(rawPath) {
+  return safeDecodePath(rawPath)
+    .replace(/^\/+|\/+$/g, '')
+    .replace(/\/index\.html$/i, '')
+    .replace(/^index\.html$/i, '');
 }
 
-function getPostTopicName(post) {
-  if (!post || !post.categories) return '';
+function getPostSlug(post) {
+  if (!post || !post.path) return '';
+  return normalizePathKey(post.path);
+}
+
+function getPostTopicNames(post) {
+  if (!post || !post.categories) return [];
   const arr = typeof post.categories.toArray === 'function'
     ? post.categories.toArray()
     : (post.categories.data || []);
-  return arr.length ? arr[0].name : '';
+  return arr.map(c => (c && c.name ? String(c.name).trim() : '')).filter(Boolean);
+}
+
+function getPostTopicName(post) {
+  const names = getPostTopicNames(post);
+  return names.length ? names[0] : '';
 }
 
 function getPostExcerpt(post) {
@@ -201,6 +265,28 @@ function getSortedPosts() {
     if (db !== da) return db - da;
     return String(a.title || '').localeCompare(String(b.title || ''), 'zh-CN');
   });
+}
+
+function resolvePostTopics(html, pagePath) {
+  const key = normalizePathKey(pagePath);
+  const posts = hexo.locals.get('posts');
+  if (posts && key) {
+    const arr = typeof posts.toArray === 'function' ? posts.toArray() : (posts.data || []);
+    const matched = arr.find(post => getPostSlug(post) === key);
+    if (matched) {
+      return getPostTopicNames(matched);
+    }
+  }
+  // 兜底：从渲染后的文章分类元数据链接提取分类名
+  const names = [];
+  const catLinkRe = /<a\b[^>]*class="[^"]*\bpost-meta-categories\b[^"]*"[^>]*href="\/categories\/([^/"]+)\/"[^>]*>/gi;
+  let m;
+  while ((m = catLinkRe.exec(html)) !== null) {
+    const slug = safeDecodeURIComponent(m[1]);
+    const topic = TOPIC_BY_SLUG.get(slug);
+    if (topic) names.push(topic.name);
+  }
+  return names;
 }
 
 function getCategoryCounts() {
@@ -228,12 +314,12 @@ function getTagCounts() {
 function renderEntryCards(posts) {
   return posts.map(post => {
     const slug = getPostSlug(post);
-    const href = '/' + encodeURI(slug) + '/';
+    const href = encodeInternalPath(slug);
     const topic = getPostTopicName(post) || '百科';
     const dateStr = formatDate(post.date);
     const excerpt = getPostExcerpt(post);
     return (
-      `<a class="entry-card" href="${href}" data-slug="${escapeHtml(slug)}">` +
+      `<a class="entry-card" href="${escapeHtml(href)}" data-slug="${escapeHtml(slug)}">` +
         `<div class="entry-card-meta">` +
           `<span class="entry-topic-badge">${escapeHtml(topic)}</span>` +
           `<time class="entry-date" datetime="${escapeHtml(dateStr)}">${escapeHtml(dateStr)}</time>` +
@@ -272,9 +358,10 @@ function renderStoryCard(story) {
   const stageBadges = stages
     .map(s => `<span class="story-stage-badge">${escapeHtml(s)}</span>`)
     .join('');
+  const safeHref = sanitizeExternalUrl(story.url, `story:${story.title || ''}`);
 
   return (
-    `<a class="story-card" href="${escapeHtml(story.url)}" target="_blank" rel="noopener noreferrer" ` +
+    `<a class="story-card" href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" ` +
       `data-topic="${escapeHtml(story.topic || '')}" data-stages="${escapeHtml(stageSlugs.join(','))}">` +
       `<div class="story-badges">` +
         `<span class="story-topic-badge">${escapeHtml(story.topic || '')}</span>` +
@@ -291,10 +378,11 @@ function renderStoryCard(story) {
 }
 
 function renderResourceCard(item) {
-  const href = item.final_url || item.url || '#';
+  const rawHref = item.final_url || item.url || '';
+  const safeHref = sanitizeExternalUrl(rawHref, `resource:${item.name || ''}`);
   const langLabel = item.lang === 'zh' ? '中文' : (item.lang === 'en' ? '英文' : (item.lang || ''));
   return (
-    `<a class="resource-card" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(href)}">` +
+    `<a class="resource-card" href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(safeHref)}">` +
       `<div class="resource-card-top">` +
         `<h3 class="resource-name">${escapeHtml(item.name)}</h3>` +
         `<i class="fas fa-up-right-from-square resource-external" aria-hidden="true"></i>` +
@@ -348,10 +436,13 @@ function buildTopicIntro(slug) {
   if (!topic) return '';
   const counts = getCategoryCounts();
   const count = counts.get(topic.name) || 0;
+  const stageHref = encodeInternalPath(`tags/${topic.stageSlug}`);
+  const storiesHref = `/stories/?topic=${encodeURIComponent(topic.name)}`;
+  const imgSrc = `/img/topics/${encodeURIComponent(topic.slug)}.webp`;
   let html =
     `<section class="topic-intro" aria-label="${escapeHtml(topic.name)} 主题导览">` +
       `<figure class="topic-intro-media">` +
-        `<img class="topic-intro-img" src="/img/topics/${escapeHtml(topic.slug)}.webp" alt="${escapeHtml(topic.name)}主题插画" width="120" height="120">` +
+        `<img class="topic-intro-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(topic.name)}主题插画" width="120" height="120">` +
         `<figcaption class="ai-img-caption">AI 生成示意图</figcaption>` +
       `</figure>` +
       `<div class="topic-intro-body">` +
@@ -359,8 +450,8 @@ function buildTopicIntro(slug) {
         `<p class="topic-intro-desc">${escapeHtml(topic.desc)}</p>` +
         `<span class="topic-intro-meta">共收录 ${count} 篇百科词条</span>` +
         `<div class="topic-intro-actions">` +
-          `<a class="category-pill" href="/tags/${escapeHtml(topic.stageSlug)}/">查看 ${escapeHtml(topic.stageName)} 阶段</a>` +
-          `<a class="category-pill" href="/stories/?topic=${encodeURIComponent(topic.name)}">看该主题实战文章</a>` +
+          `<a class="category-pill" href="${escapeHtml(stageHref)}">查看 ${escapeHtml(topic.stageName)} 阶段</a>` +
+          `<a class="category-pill" href="${escapeHtml(storiesHref)}">看该主题实战文章</a>` +
         `</div>` +
       `</div>` +
     `</section>`;
@@ -375,10 +466,12 @@ function buildStageIntro(slug) {
   if (!stage) return '';
   const counts = getTagCounts();
   const count = counts.get(stage.name) || 0;
+  const storiesHref = `/stories/?stage=${encodeURIComponent(stage.slug)}`;
+  const imgSrc = `/img/stages/${encodeURIComponent(stage.slug)}.webp`;
   let html =
     `<section class="stage-intro" aria-label="${escapeHtml(stage.name)} 阶段导览">` +
       `<figure class="topic-intro-media">` +
-        `<img class="topic-intro-img" src="/img/stages/${escapeHtml(stage.slug)}.webp" alt="${escapeHtml(stage.name)}阶段插画" width="120" height="120">` +
+        `<img class="topic-intro-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(stage.name)}阶段插画" width="120" height="120">` +
         `<figcaption class="ai-img-caption">AI 生成示意图</figcaption>` +
       `</figure>` +
       `<div class="topic-intro-body">` +
@@ -386,7 +479,7 @@ function buildStageIntro(slug) {
         `<p class="topic-intro-desc">${escapeHtml(stage.desc)}</p>` +
         `<span class="topic-intro-meta">共收录 ${count} 篇相关词条</span>` +
         `<div class="topic-intro-actions">` +
-          `<a class="category-pill" href="/stories/?stage=${escapeHtml(stage.slug)}">看 ${escapeHtml(stage.name)} 实战文章</a>` +
+          `<a class="category-pill" href="${escapeHtml(storiesHref)}">看 ${escapeHtml(stage.name)} 实战文章</a>` +
           `<a class="category-pill" href="/categories/">按 12 个主题浏览</a>` +
         `</div>` +
       `</div>` +
@@ -398,10 +491,10 @@ function buildStageIntro(slug) {
 }
 
 /**
- * 精准查找从 startIndex 开始的某个 <div> 元素的闭合标签结束位置（处理内部嵌套 <div>）
+ * 精准查找从 startIndex 开始的某个指定标签元素的闭合结束位置（处理同名嵌套标签）
  */
-function findMatchingDivEnd(html, startIndex) {
-  const tagRe = /<\/?div\b[^>]*>/gi;
+function findMatchingTagEnd(html, startIndex, tagName) {
+  const tagRe = new RegExp(`<\\/?${tagName}\\b[^>]*>`, 'gi');
   tagRe.lastIndex = startIndex;
   let depth = 0;
   let match;
@@ -418,46 +511,87 @@ function findMatchingDivEnd(html, startIndex) {
   return -1;
 }
 
+/**
+ * 在单个 <blockquote> 内识别并移除旧免责声明（绝不跨 blockquote 匹配）
+ */
+function stripLegacyDisclaimerBlockquotes(articleHtml) {
+  return articleHtml.replace(
+    /<blockquote\b[^>]*>(?:(?!<\/?blockquote\b)[\s\S])*?<\/blockquote>/gi,
+    match => (/(?:<strong>)?免责声明(?:<\/strong>)?[：:]/.test(match) ? '' : match)
+  );
+}
+
+/**
+ * 为全站所有 target="_blank" 的 <a> 标签补齐 rel="noopener noreferrer"（合并已有 rel 不覆盖）
+ */
+function ensureBlankLinksRel(html) {
+  return html.replace(
+    /(<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>)|(<a\b(?:[^>"']|"[^"]*"|'[^']*')*>)/gi,
+    (full, ignoredBlock, aTag) => {
+      if (ignoredBlock || !aTag) return full;
+      if (!/\s+target\s*=\s*(?:"_blank"|'_blank'|_blank(?=\s|>|\/))/i.test(aTag)) {
+        return aTag;
+      }
+      const relRe = /(\s+rel\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s>"']+))/i;
+      const relMatch = aTag.match(relRe);
+      if (relMatch) {
+        const rawVal = relMatch[2] ?? relMatch[3] ?? relMatch[4] ?? '';
+        const tokens = rawVal.trim() ? rawVal.trim().split(/\s+/) : [];
+        const lowerSet = new Set(tokens.map(t => t.toLowerCase()));
+        if (!lowerSet.has('noopener')) tokens.push('noopener');
+        if (!lowerSet.has('noreferrer')) tokens.push('noreferrer');
+        const merged = tokens.join(' ');
+        return aTag.replace(relRe, (_, prefix) => `${prefix}"${merged}"`);
+      }
+      return aTag.replace(/(\s*\/?)>$/, (_, closing) => ` rel="noopener noreferrer"${closing}>`);
+    }
+  );
+}
+
 function injectHomeBlocks(html) {
   const posts = getSortedPosts();
   const catCounts = getCategoryCounts();
   const stories = loadJsonData('stories.json');
   const resources = loadJsonData('resources.json');
 
-  // 1) 修正首页 title / description / OG meta
-  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(HOME_TITLE)}</title>`);
+  // 1) 修正首页 title / description / OG meta（均用回调防 $ 特殊字符破坏）
+  const safeHomeTitle = escapeHtml(HOME_TITLE);
+  const safeHomeDesc = escapeHtml(HOME_DESC);
+  html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${safeHomeTitle}</title>`);
   html = html.replace(
     /<meta name="description" content="[^"]*">/,
-    `<meta name="description" content="${escapeHtml(HOME_DESC)}">`
+    () => `<meta name="description" content="${safeHomeDesc}">`
   );
   html = html.replace(
     /<meta property="og:title" content="[^"]*">/,
-    `<meta property="og:title" content="${escapeHtml(HOME_TITLE)}">`
+    () => `<meta property="og:title" content="${safeHomeTitle}">`
   );
   html = html.replace(
     /<meta property="og:description" content="[^"]*">/,
-    `<meta property="og:description" content="${escapeHtml(HOME_DESC)}">`
+    () => `<meta property="og:description" content="${safeHomeDesc}">`
   );
   html = html.replace(
     /<meta name="twitter:title" content="[^"]*">/,
-    `<meta name="twitter:title" content="${escapeHtml(HOME_TITLE)}">`
+    () => `<meta name="twitter:title" content="${safeHomeTitle}">`
   );
   html = html.replace(
     /<meta name="twitter:description" content="[^"]*">/,
-    `<meta name="twitter:description" content="${escapeHtml(HOME_DESC)}">`
+    () => `<meta name="twitter:description" content="${safeHomeDesc}">`
   );
 
   // 2) 首页 Hero 统计数字
   const statsText = `${posts.length} 篇词条 · 12 个主题 · 4 个阶段 · ${stories.length} 篇实战精选`;
-  html = html.replace('<!-- TWINS_HOME_STATS -->', escapeHtml(statsText));
+  html = html.replace('<!-- TWINS_HOME_STATS -->', () => escapeHtml(statsText));
 
   // 3) 12 主题图文导览卡（真图 + AI 配图标识 + 真实词条数）
   const topicsHtml = TOPICS.map(t => {
     const count = catCounts.get(t.name) || 0;
+    const catHref = encodeInternalPath(`categories/${t.slug}`);
+    const imgSrc = `/img/topics/${encodeURIComponent(t.slug)}.webp`;
     return (
-      `<a class="topic-card" href="/categories/${escapeHtml(t.slug)}/">` +
+      `<a class="topic-card" href="${escapeHtml(catHref)}">` +
         `<figure class="twins-figure">` +
-          `<img class="topic-card-img" src="/img/topics/${escapeHtml(t.slug)}.webp" alt="${escapeHtml(t.name)}主题插画" width="240" height="240">` +
+          `<img class="topic-card-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(t.name)}主题插画" width="240" height="240">` +
           `<figcaption class="ai-img-caption">AI 生成示意图</figcaption>` +
         `</figure>` +
         `<div class="topic-card-header">` +
@@ -468,18 +602,18 @@ function injectHomeBlocks(html) {
       `</a>`
     );
   }).join('\n');
-  html = html.replace('<!-- TWINS_HOME_TOPICS -->', topicsHtml);
+  html = html.replace('<!-- TWINS_HOME_TOPICS -->', () => topicsHtml);
 
   // 4) 最新 6 篇百科推荐卡（带 data-slug 支持已读态）
   const entriesHtml = renderEntryCards(posts.slice(0, 6));
-  html = html.replace('<!-- TWINS_HOME_ENTRIES -->', entriesHtml);
+  html = html.replace('<!-- TWINS_HOME_ENTRIES -->', () => entriesHtml);
 
   // 5) 6 条精选实战卡（外链 sgguy.com）
   const featuredStories = pickFeaturedStories(stories, 6);
   const storiesHtml = featuredStories.length
     ? featuredStories.map(renderStoryCard).join('\n')
     : '<p class="twins-page-desc">实战精选整理中，前往 <a href="https://sgguy.com/" target="_blank" rel="noopener noreferrer">sgguy.com</a> 查看更多。</p>';
-  html = html.replace('<!-- TWINS_HOME_STORIES -->', storiesHtml);
+  html = html.replace('<!-- TWINS_HOME_STORIES -->', () => storiesHtml);
 
   // 6) 资源导航：4 个分组直达入口 + 4 张代表性精选资源预览卡
   const groupCounts = new Map();
@@ -494,8 +628,9 @@ function injectHomeBlocks(html) {
 
   const groupsRowHtml = RESOURCE_GROUPS.map(g => {
     const cnt = groupCounts.get(g.name) || 0;
+    const groupHref = `/resources/#${encodeURIComponent(g.id)}`;
     return (
-      `<a class="resource-group-pill" href="/resources/#${escapeHtml(g.id)}">` +
+      `<a class="resource-group-pill" href="${escapeHtml(groupHref)}">` +
         `<span class="resource-group-name">${escapeHtml(g.name)}</span>` +
         `<span class="resource-group-count">${cnt} 个精选资源</span>` +
       `</a>`
@@ -506,58 +641,83 @@ function injectHomeBlocks(html) {
     ? `<div class="resources-grid home-resources-preview">${groupSamples.map(renderResourceCard).join('\n')}</div>`
     : '';
 
-  html = html.replace(
-    '<!-- TWINS_HOME_RESOURCES -->',
-    `<div class="resource-groups-row">${groupsRowHtml}</div>\n${previewCardsHtml}`
-  );
+  const resourcesBlockHtml = `<div class="resource-groups-row">${groupsRowHtml}</div>\n${previewCardsHtml}`;
+  html = html.replace('<!-- TWINS_HOME_RESOURCES -->', () => resourcesBlockHtml);
 
   return html;
 }
 
-function injectPostBottomBlocks(html) {
-  // 1) 去重：移除 31 篇新词条正文末尾自带的旧免责 blockquote，避免同一页两段免责
-  html = html.replace(
-    /<blockquote>\s*<p>(?:<strong>)?免责声明(?:<\/strong>)?[：:]本站内容由公开资料与双胞胎家庭经验整理[\s\S]*?<\/p>\s*<\/blockquote>/g,
-    ''
-  );
+function injectPostBottomBlocks(html, pagePath) {
+  // 1) 精准定位 #article-container 边界，仅在正文内部清理旧免责 blockquote
+  const articleOpenRe = /<article\b[^>]*\bid="article-container"[^>]*>/i;
+  const articleOpenMatch = articleOpenRe.exec(html);
+  if (!articleOpenMatch) {
+    throw new Error(`[twins-inject] 词条页缺少 #article-container 锚点: ${pagePath}`);
+  }
+  const articleStart = articleOpenMatch.index;
+  const articleEnd = findMatchingTagEnd(html, articleStart, 'article');
+  if (articleEnd === -1) {
+    throw new Error(`[twins-inject] 词条页 #article-container 未正确闭合: ${pagePath}`);
+  }
 
-  // 2) 在 .tag_share 闭合后注入「健康提醒」免责卡 + 公众号导流卡
+  const cleanedArticle = stripLegacyDisclaimerBlockquotes(html.slice(articleStart, articleEnd));
+  const head = html.slice(0, articleStart) + cleanedArticle;
+  let tail = html.slice(articleEnd);
+
+  // 2) 在 #article-container 闭合之后用 lastIndexOf 定位锚点（不被正文代码块字面量误命中）
+  //    优先 .tag_share 闭合后 → 回退 .post-copyright 闭合后 → 回退 #article-container 闭合后
   const addonsHtml =
     `<div class="twins-post-addons">` +
       renderDisclaimerBox() +
       renderWechatCard() +
     `</div>`;
 
-  const tagShareIdx = html.indexOf('<div class="tag_share">');
-  if (tagShareIdx !== -1) {
-    const tagShareEnd = findMatchingDivEnd(html, tagShareIdx);
-    if (tagShareEnd !== -1) {
-      html = html.slice(0, tagShareEnd) + '\n' + addonsHtml + html.slice(tagShareEnd);
+  if (!tail.includes('<div class="twins-post-addons">')) {
+    let insertPos = -1;
+    const tagShareIdx = tail.lastIndexOf('<div class="tag_share">');
+    if (tagShareIdx !== -1) {
+      insertPos = findMatchingTagEnd(tail, tagShareIdx, 'div');
     }
+    if (insertPos === -1) {
+      const copyrightIdx = tail.lastIndexOf('<div class="post-copyright">');
+      if (copyrightIdx !== -1) {
+        insertPos = findMatchingTagEnd(tail, copyrightIdx, 'div');
+      }
+    }
+    if (insertPos === -1) {
+      insertPos = 0;
+    }
+    tail = tail.slice(0, insertPos) + '\n' + addonsHtml + tail.slice(insertPos);
   }
 
-  // 3) 在 .relatedPosts 闭合后注入默认 hidden 的广告占位容器
-  const featuredSlotHtml = '<section class="featured-slot" data-slot="post-bottom" hidden aria-label="广告"></section>';
-  const relatedIdx = html.indexOf('<div class="relatedPosts">');
-  if (relatedIdx !== -1) {
-    const relatedEnd = findMatchingDivEnd(html, relatedIdx);
-    if (relatedEnd !== -1) {
-      html = html.slice(0, relatedEnd) + '\n' + featuredSlotHtml + html.slice(relatedEnd);
-      return html;
-    }
+  if (!tail.includes('class="twins-disclaimer"') || !tail.includes('class="twins-wechat-card"')) {
+    throw new Error(`[twins-inject] 词条页注入健康提醒/公众号导流卡失败: ${pagePath}`);
   }
 
-  // 若该篇无相关文章，直接接在 twins-post-addons 之后
-  const addonsMarker = '<div class="twins-post-addons">';
-  const addonsIdx = html.indexOf(addonsMarker);
-  if (addonsIdx !== -1) {
-    const addonsEnd = findMatchingDivEnd(html, addonsIdx);
-    if (addonsEnd !== -1) {
-      html = html.slice(0, addonsEnd) + '\n' + featuredSlotHtml + html.slice(addonsEnd);
+  // 3) 仅对允许推广的白名单分类（用品）词条注入默认 hidden 的广告占位槽；其他敏感/非白名单分类绝不输出
+  const topicNames = resolvePostTopics(html, pagePath);
+  const allowAdSlot = topicNames.length > 0 && topicNames.every(name => ALLOWED_AD_TOPICS.has(name));
+
+  if (allowAdSlot && !tail.includes('class="featured-slot"')) {
+    const featuredSlotHtml = '<section class="featured-slot" data-slot="post-bottom" hidden aria-label="广告"></section>';
+    let slotPos = -1;
+    const relatedIdx = tail.lastIndexOf('<div class="relatedPosts">');
+    if (relatedIdx !== -1) {
+      slotPos = findMatchingTagEnd(tail, relatedIdx, 'div');
     }
+    if (slotPos === -1) {
+      const addonsIdx = tail.lastIndexOf('<div class="twins-post-addons">');
+      if (addonsIdx !== -1) {
+        slotPos = findMatchingTagEnd(tail, addonsIdx, 'div');
+      }
+    }
+    if (slotPos === -1) {
+      throw new Error(`[twins-inject] 用品词条未能定位广告槽注入锚点: ${pagePath}`);
+    }
+    tail = tail.slice(0, slotPos) + '\n' + featuredSlotHtml + tail.slice(slotPos);
   }
 
-  return html;
+  return head + tail;
 }
 
 function buildStoriesPageContent() {
@@ -657,51 +817,59 @@ hexo.extend.filter.register('after_render:html', function (str, data) {
   if (!str || !data || !data.path) return str;
   const p = String(data.path).replace(/^\/+/, '');
 
-  // 1) 主题页：categories/<slug>/index.html
-  const catMatch = p.match(/^categories\/([^/]+)\/index\.html$/);
+  // 1) 主题页及分页：categories/<slug>/[page/<n>/]index.html
+  const catMatch = p.match(/^categories\/([^/]+)\/(?:page\/\d+\/)?index\.html$/);
   if (catMatch) {
-    const slug = catMatch[1];
-    str = str.replace(/<title>分类: /, '<title>主题: ');
-    str = str.replace(/(<div class="article-sort-title">)分类 - /, '$1主题 - ');
-    if (TOPIC_BY_SLUG.has(slug)) {
+    const slug = safeDecodeURIComponent(catMatch[1]);
+    str = str.replace(/<title>分类:\s*/, () => '<title>主题: ');
+    str = str.replace(/(title:\s*['"])分类:\s*/, (_, prefix) => `${prefix}主题: `);
+    str = str.replace(/(<h1\b[^>]*>)分类\s*[-:：]\s*/, (_, prefix) => `${prefix}主题 - `);
+    str = str.replace(/(<div class="article-sort-title">)分类 - /, (_, prefix) => `${prefix}主题 - `);
+    if (TOPIC_BY_SLUG.has(slug) && !str.includes('class="topic-intro"')) {
       const intro = buildTopicIntro(slug);
-      str = str.replace('<div id="category">', '<div id="category">\n' + intro);
+      str = str.replace('<div id="category">', () => '<div id="category">\n' + intro);
     }
-    return str;
+    return ensureBlankLinksRel(str);
   }
 
-  // 2) 阶段页：仅对 4 个阶段 slug 替换 title 并注入导览卡
-  const tagMatch = p.match(/^tags\/([^/]+)\/index\.html$/);
+  // 2) 阶段页及分页：仅对 4 个阶段 slug 替换标题并注入导览卡
+  const tagMatch = p.match(/^tags\/([^/]+)\/(?:page\/\d+\/)?index\.html$/);
   if (tagMatch) {
-    const slug = tagMatch[1];
+    const slug = safeDecodeURIComponent(tagMatch[1]);
     if (STAGE_BY_SLUG.has(slug)) {
-      str = str.replace(/<title>标签: /, '<title>阶段: ');
-      str = str.replace(/(<div class="article-sort-title">)标签 - /, '$1阶段 - ');
-      const intro = buildStageIntro(slug);
-      str = str.replace('<div id="tag">', '<div id="tag">\n' + intro);
+      str = str.replace(/<title>标签:\s*/, () => '<title>阶段: ');
+      str = str.replace(/(title:\s*['"])标签:\s*/, (_, prefix) => `${prefix}阶段: `);
+      str = str.replace(/(<h1\b[^>]*>)标签\s*[-:：]\s*/, (_, prefix) => `${prefix}阶段 - `);
+      str = str.replace(/(<div class="article-sort-title">)标签 - /, (_, prefix) => `${prefix}阶段 - `);
+      if (!str.includes('class="stage-intro"')) {
+        const intro = buildStageIntro(slug);
+        str = str.replace('<div id="tag">', () => '<div id="tag">\n' + intro);
+      }
     }
-    return str;
+    return ensureBlankLinksRel(str);
   }
 
   // 3) 首页：index.html
   if (p === 'index.html') {
-    return injectHomeBlocks(str);
+    return ensureBlankLinksRel(injectHomeBlocks(str));
   }
 
   // 4) 实战精选页：stories/index.html
   if (p === 'stories/index.html') {
-    return str.replace('<!-- TWINS_STORIES_CONTENT -->', buildStoriesPageContent());
+    const storiesHtml = buildStoriesPageContent();
+    return ensureBlankLinksRel(str.replace('<!-- TWINS_STORIES_CONTENT -->', () => storiesHtml));
   }
 
   // 5) 资源导航页：resources/index.html
   if (p === 'resources/index.html') {
-    return str.replace('<!-- TWINS_RESOURCES_CONTENT -->', buildResourcesPageContent());
+    const resourcesHtml = buildResourcesPageContent();
+    return ensureBlankLinksRel(str.replace('<!-- TWINS_RESOURCES_CONTENT -->', () => resourcesHtml));
   }
 
-  // 6) 词条详情页
-  if (str.includes('id="post"') && str.includes('id="article-container"') && str.includes('class="tag_share"')) {
-    return injectPostBottomBlocks(str);
+  // 6) 词条详情页（不再硬依赖 class="tag_share"，支持无标签且禁分享的回退锚点）
+  if (str.includes('id="post"') && str.includes('id="article-container"')) {
+    return ensureBlankLinksRel(injectPostBottomBlocks(str, p));
   }
 
-  return str;
+  return ensureBlankLinksRel(str);
 }, 5);
