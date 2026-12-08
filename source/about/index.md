@@ -75,7 +75,7 @@ description: 关于 twins.ren 双胞胎育儿百科与资源导航站、内容�
   <section class="about-section" aria-label="隐私说明">
     <h2><i class="fas fa-info-circle" aria-hidden="true"></i>隐私说明</h2>
     <div class="about-privacy">
-      <p>本站为纯静态网站，不使用 Cookie，不部署自有的访客统计与广告追踪代码。联盟推广链接由第三方平台提供，可能包含其自身的追踪机制。托管服务 GitHub Pages 会出于安全目的记录访问者 IP 地址。</p>
+      <p>本站为纯静态网站，不使用 Cookie，不部署自有的访客统计与广告追踪代码。联盟推广链接由第三方平台提供，可能包含其自身的追踪机制。托管服务 GitHub Pages 会出于安全目的记录访问者 IP 地址。仅在浏览器本地 localStorage 保存深色模式、所选阶段与已读标记，不向服务器上传。</p>
     </div>
   </section>
 

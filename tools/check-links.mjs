@@ -67,6 +67,7 @@ const REQUIRED_PATHS = [
   'tags/index.html',
   'CNAME',
   '.nojekyll',
+  'favicon.ico',
   'robots.txt',
   'sitemap.xml',
   'search.xml',

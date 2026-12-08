@@ -130,6 +130,7 @@ search:
 # 图片懒加载：走浏览器原生 loading="lazy"，不引入 jsdelivr 的 vanilla-lazyload
 lazyload:
   enable: true
+  field: site
   native: true
 
 # 第三方资源自托管，关闭所有外部 CDN
