@@ -8,7 +8,7 @@
  *  3) 首页 (/)：修正 title/description/OG + 统计数字 + 12 主题图文卡 + 最新 6 篇词条 + 6 条实战卡 + 资源分组与精选预览
  *  4) 词条详情页：去重正文旧免责 blockquote + #article-container 闭合后注入健康提醒与公众号导流卡 + 仅白名单分类注入 hidden 广告槽
  *  5) /stories/ 与 /resources/：构建期读取 source/_data/{stories,resources}.json 生成完整静态 HTML
- *  6) 全站后处理：为所有 target="_blank" 外链补齐 rel="noopener noreferrer"
+ *  6) 全站后处理（priority 20，晚于 Hexo 内置 priority 10 的 external_link）：为所有 target="_blank" 外链补齐 rel="noopener noreferrer"
  *  7) 全站后处理：对 Butterfly <head> 注入的 saveToLocal 做 try/catch 安全加固，防止禁用 localStorage 时抛 SecurityError
  */
 
@@ -523,26 +523,106 @@ function stripLegacyDisclaimerBlockquotes(articleHtml) {
 }
 
 /**
+ * 扫描单个起始标签（如 <a ...>）内的全部真实属性及其原始切片位置，
+ * 防止其他属性值内含类似 ` rel="..."` 或 ` target="_blank"` 的文本导致误判。
+ */
+function scanTagAttributes(tagStr) {
+  const attrs = [];
+  const len = tagStr.length;
+  // 跳过开头的 '<' 与标签名
+  let i = 1;
+  while (i < len && !/[\s\/>]/.test(tagStr[i])) {
+    i += 1;
+  }
+
+  while (i < len) {
+    while (i < len && (/\s/.test(tagStr[i]) || tagStr[i] === '/')) {
+      i += 1;
+    }
+    if (i >= len || tagStr[i] === '>') break;
+
+    const attrStart = i;
+    while (i < len && !/[\s=\/>"']/.test(tagStr[i])) {
+      i += 1;
+    }
+    if (i === attrStart) {
+      i += 1;
+      continue;
+    }
+    const name = tagStr.slice(attrStart, i);
+    const lowerName = name.toLowerCase();
+    let attrEnd = i;
+
+    while (i < len && /\s/.test(tagStr[i])) {
+      i += 1;
+    }
+
+    let value = '';
+    if (i < len && tagStr[i] === '=') {
+      i += 1;
+      while (i < len && /\s/.test(tagStr[i])) {
+        i += 1;
+      }
+      if (i < len && (tagStr[i] === '"' || tagStr[i] === '\'')) {
+        const quote = tagStr[i];
+        i += 1;
+        const valStart = i;
+        while (i < len && tagStr[i] !== quote) {
+          i += 1;
+        }
+        value = tagStr.slice(valStart, i);
+        if (i < len && tagStr[i] === quote) {
+          i += 1;
+        }
+      } else {
+        const valStart = i;
+        while (i < len && !/[\s>]/.test(tagStr[i])) {
+          i += 1;
+        }
+        value = tagStr.slice(valStart, i);
+      }
+      attrEnd = i;
+    }
+
+    attrs.push({ name, lowerName, value, start: attrStart, end: attrEnd });
+  }
+
+  return attrs;
+}
+
+/**
  * 为全站所有 target="_blank" 的 <a> 标签补齐 rel="noopener noreferrer"（合并已有 rel 不覆盖）
  */
 function ensureBlankLinksRel(html) {
+  if (!html) return html;
   return html.replace(
-    /(<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>)|(<a\b(?:[^>"']|"[^"]*"|'[^']*')*>)/gi,
+    /(<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<!--[\s\S]*?-->)|(<a\b(?:[^>"']|"[^"]*"|'[^']*')*>)/gi,
     (full, ignoredBlock, aTag) => {
       if (ignoredBlock || !aTag) return full;
-      if (!/\s+target\s*=\s*(?:"_blank"|'_blank'|_blank(?=\s|>|\/))/i.test(aTag)) {
+      const attrs = scanTagAttributes(aTag);
+      const targetAttr = attrs.find(a => a.lowerName === 'target');
+      if (!targetAttr || targetAttr.value.trim().toLowerCase() !== '_blank') {
         return aTag;
       }
-      const relRe = /(\s+rel\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s>"']+))/i;
-      const relMatch = aTag.match(relRe);
-      if (relMatch) {
-        const rawVal = relMatch[2] ?? relMatch[3] ?? relMatch[4] ?? '';
-        const tokens = rawVal.trim() ? rawVal.trim().split(/\s+/) : [];
+      const relAttr = attrs.find(a => a.lowerName === 'rel');
+      if (relAttr) {
+        const tokens = relAttr.value.trim() ? relAttr.value.trim().split(/\s+/) : [];
         const lowerSet = new Set(tokens.map(t => t.toLowerCase()));
-        if (!lowerSet.has('noopener')) tokens.push('noopener');
-        if (!lowerSet.has('noreferrer')) tokens.push('noreferrer');
-        const merged = tokens.join(' ');
-        return aTag.replace(relRe, (_, prefix) => `${prefix}"${merged}"`);
+        let changed = false;
+        if (!lowerSet.has('noopener')) {
+          tokens.push('noopener');
+          changed = true;
+        }
+        if (!lowerSet.has('noreferrer')) {
+          tokens.push('noreferrer');
+          changed = true;
+        }
+        if (!changed) return aTag;
+        return (
+          aTag.slice(0, relAttr.start) +
+          `rel="${escapeHtml(tokens.join(' '))}"` +
+          aTag.slice(relAttr.end)
+        );
       }
       return aTag.replace(/(\s*\/?)>$/, (_, closing) => ` rel="noopener noreferrer"${closing}>`);
     }
@@ -927,7 +1007,7 @@ function hardenHeadSaveToLocal(html, pagePath) {
 }
 
 function finalizeHtml(html, pagePath) {
-  return ensureBlankLinksRel(hardenHeadSaveToLocal(html, pagePath));
+  return hardenHeadSaveToLocal(html, pagePath);
 }
 
 // 使用 priority 5（早于 Butterfly post_lazyload 的默认 10），使注入的非首屏图自动走浏览器 native loading="lazy"
@@ -991,3 +1071,6 @@ hexo.extend.filter.register('after_render:html', function (str, data) {
 
   return finalizeHtml(str, p);
 }, 5);
+
+// 独立注册为 priority 20（晚于 Hexo 内置 priority 10 的 external_link），确保正文外链同样补齐 noreferrer
+hexo.extend.filter.register('after_render:html', ensureBlankLinksRel, 20);

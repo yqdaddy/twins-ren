@@ -114,22 +114,70 @@ function stripScriptAndStyleBody(html) {
     .replace(/(<style\b[^>]*>)[\s\S]*?(<\/style>)/gi, '$1$2');
 }
 
-function parseTagAttrs(attrsStr) {
-  // 剔除内联事件处理属性（如 onerror="this.src=..."），防止误覆盖真实 src/href
-  const cleaned = attrsStr.replace(
-    /(^|\s)on[a-z0-9_-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/gi,
-    '$1'
-  );
-  const attrs = {};
-  // 仅匹配前导空白或起始处的合法属性名，且按 HTML 规范仅保留同名属性首次出现的值
-  const attrRe = /(?:^|\s)([a-zA-Z_:][a-zA-Z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
-  let m;
-  while ((m = attrRe.exec(cleaned)) !== null) {
-    const key = m[1].toLowerCase();
-    if (!(key in attrs)) {
-      attrs[key] = m[2] ?? m[3] ?? m[4] ?? '';
+export function parseTagAttrs(attrsStr) {
+  const attrs = Object.create(null);
+  const str = String(attrsStr || '');
+  const len = str.length;
+  let i = 0;
+
+  while (i < len) {
+    // 跳过前导空白与自闭合斜杠
+    while (i < len && (/\s/.test(str[i]) || str[i] === '/')) {
+      i += 1;
+    }
+    if (i >= len) break;
+
+    // 顺序读取属性名（允许紧接在前一个闭合引号之后而无空格）
+    const nameStart = i;
+    while (i < len && !/[\s=\/>"']/.test(str[i])) {
+      i += 1;
+    }
+    if (i === nameStart) {
+      i += 1;
+      continue;
+    }
+    const name = str.slice(nameStart, i).toLowerCase();
+
+    while (i < len && /\s/.test(str[i])) {
+      i += 1;
+    }
+
+    // 解析可选 =value（支持双引号 / 单引号 / 无引号）
+    let value = '';
+    if (i < len && str[i] === '=') {
+      i += 1;
+      while (i < len && /\s/.test(str[i])) {
+        i += 1;
+      }
+      if (i < len && (str[i] === '"' || str[i] === '\'')) {
+        const quote = str[i];
+        i += 1;
+        const valStart = i;
+        while (i < len && str[i] !== quote) {
+          i += 1;
+        }
+        value = str.slice(valStart, i);
+        if (i < len && str[i] === quote) {
+          i += 1;
+        }
+      } else {
+        const valStart = i;
+        while (i < len && !/[\s>]/.test(str[i])) {
+          i += 1;
+        }
+        value = str.slice(valStart, i);
+      }
+    }
+
+    // 忽略内联事件处理属性（如 onerror="this.src=..."），并按 HTML 规范仅保留同名属性首次出现的值
+    if (/^on[a-z0-9_-]+$/.test(name)) {
+      continue;
+    }
+    if (!(name in attrs)) {
+      attrs[name] = value;
     }
   }
+
   return attrs;
 }
 
@@ -148,12 +196,21 @@ function decodeHtmlEntitiesBasic(str) {
     .replace(/&newline;/gi, '\n');
 }
 
-function isDangerousProtocol(rawUrl) {
+// 仅放行常见安全位图的 data: URL，拒绝 svg+xml / text/html / text/javascript / application/xhtml+xml 等全部其他 data:
+const SAFE_DATA_IMAGE_RE = /^data:image\/(?:png|jpeg|jpg|gif|webp);/i;
+
+export function isDangerousProtocol(rawUrl) {
   if (!rawUrl) return false;
   const normalized = decodeHtmlEntitiesBasic(rawUrl)
     .replace(/[\x00-\x20]+/g, '')
     .toLowerCase();
-  return /^(javascript:|vbscript:|data:text\/html)/i.test(normalized);
+  if (/^(javascript:|vbscript:)/i.test(normalized)) {
+    return true;
+  }
+  if (normalized.startsWith('data:')) {
+    return !SAFE_DATA_IMAGE_RE.test(normalized);
+  }
+  return false;
 }
 
 function resolvePublicTarget(rawUrl, fromHtmlFile) {
@@ -191,13 +248,18 @@ function resolvePublicTarget(rawUrl, fromHtmlFile) {
   return { ok: false, target: relPath };
 }
 
-function isExternalOrIgnoredHref(url) {
+export function isExternalOrIgnoredHref(url) {
   if (!url) return true;
   const trimmed = url.trim();
   if (!trimmed || trimmed.startsWith('#')) return true;
-  return /^(https?:|\/\/|mailto:|tel:|javascript:|vbscript:|data:)/i.test(trimmed);
+  if (/^(https?:|\/\/|mailto:|tel:)/i.test(trimmed)) return true;
+  const normalized = decodeHtmlEntitiesBasic(trimmed)
+    .replace(/[\x00-\x20]+/g, '')
+    .toLowerCase();
+  return SAFE_DATA_IMAGE_RE.test(normalized);
 }
 
+function runCheck() {
 // 0) 确认 public 目录存在
 if (!fs.existsSync(PUBLIC_DIR)) {
   console.error('错误：未找到 public/ 目录，请先运行 npx hexo generate。');
@@ -341,19 +403,24 @@ for (const file of htmlFiles) {
     const attrs = parseTagAttrs(tagMatch[2]);
 
     // 危险协议拦截（所有标签的 href / src）
-    if (attrs.href && isDangerousProtocol(attrs.href)) {
+    const hrefDangerous = Boolean(attrs.href && isDangerousProtocol(attrs.href));
+    const srcDangerous = Boolean(attrs.src && isDangerousProtocol(attrs.src));
+    if (hrefDangerous) {
       fail('危险协议', `${relFile} <${tag} href> 含禁止协议: ${attrs.href.slice(0, 80)}`);
     }
-    if (attrs.src && isDangerousProtocol(attrs.src)) {
+    if (srcDangerous) {
       fail('危险协议', `${relFile} <${tag} src> 含禁止协议: ${attrs.src.slice(0, 80)}`);
     }
 
-    // target="_blank" 外链必须含 noopener（与 noreferrer）
+    // target="_blank" 外链必须同时含 noopener 与 noreferrer
     if (tag === 'a' && (attrs.target || '').trim().toLowerCase() === '_blank') {
       checkedBlankLinks += 1;
       const relTokens = (attrs.rel || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-      if (!relTokens.includes('noopener')) {
-        fail('外链安全', `${relFile} <a target="_blank" href="${attrs.href || ''}"> 缺少 rel="noopener"`);
+      const missing = [];
+      if (!relTokens.includes('noopener')) missing.push('noopener');
+      if (!relTokens.includes('noreferrer')) missing.push('noreferrer');
+      if (missing.length > 0) {
+        fail('外链安全', `${relFile} <a target="_blank" href="${attrs.href || ''}"> 缺少 rel="${missing.join(' ')}"`);
       }
     }
 
@@ -364,7 +431,7 @@ for (const file of htmlFiles) {
         fail('外部静态资源', `${relFile} <${tag}> 引用外部资源: ${srcVal}`);
         continue;
       }
-      if (!isExternalOrIgnoredHref(srcVal)) {
+      if (!srcDangerous && !isExternalOrIgnoredHref(srcVal)) {
         checkedInternalLinks += 1;
         const res = resolvePublicTarget(srcVal, file);
         if (!res.ok) {
@@ -385,7 +452,7 @@ for (const file of htmlFiles) {
         }
         continue;
       }
-      if (!isExternalOrIgnoredHref(hrefVal)) {
+      if (!hrefDangerous && !isExternalOrIgnoredHref(hrefVal)) {
         checkedInternalLinks += 1;
         const res = resolvePublicTarget(hrefVal, file);
         if (!res.ok) {
@@ -397,7 +464,7 @@ for (const file of htmlFiles) {
     // <a href> 站内链接存在性检查（允许 http/https 外链）
     if (tag === 'a' && attrs.href) {
       const hrefVal = attrs.href.trim();
-      if (!isExternalOrIgnoredHref(hrefVal)) {
+      if (!hrefDangerous && !isExternalOrIgnoredHref(hrefVal)) {
         checkedInternalLinks += 1;
         const res = resolvePublicTarget(hrefVal, file);
         if (!res.ok) {
@@ -614,3 +681,12 @@ if (errors.length > 0) {
 }
 
 console.log('\n校验通过：0 errors');
+}
+
+const isMain = Boolean(
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
+);
+if (isMain) {
+  runCheck();
+}

@@ -111,7 +111,7 @@
 
   /* 3. 阶段选择器记忆 */
   function initStageMemory() {
-    var stageMatch = window.location.pathname.match(/^\/tags\/(pregnancy|0-1|1-3|3-6)(?:\/page\/\d+)?\/?$/);
+    var stageMatch = window.location.pathname.match(/^\/tags\/(pregnancy|0-1|1-3|3-6)(?:\/page\/\d+)?(?:\/index\.html)?\/?$/);
     if (stageMatch) {
       safeSet(STAGE_KEY, stageMatch[1]);
     }
