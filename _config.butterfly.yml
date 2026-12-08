@@ -1,20 +1,50 @@
 # twins.ren Butterfly 主题配置
-# 按照 docs/twins-ren-ui-spec.md UI 规范配置
+# 依据 docs/twins-ren-ui-spec.md v1.1 与 docs/twins-ren-monetization.md 配置
 
-# 导航菜单（使用 FontAwesome 图标）
+# 导航菜单（FA 7.3.1 核验图标）
 menu:
   首页: / || fas fa-home
-  分类: /categories/ || fas fa-folder
+  阶段: /tags/ || fas fa-tags
+  主题: /categories/ || fas fa-folder
+  实战: /stories/ || fas fa-book-open
   资源: /resources/ || fas fa-link
   关于: /about/ || fas fa-info-circle
 
-# 主题色（湖水青 #3A9D9D）
+nav:
+  logo: /img/brand-mark.svg
+  display_title: true
+
+favicon: /img/favicon.png
+
+avatar:
+  img: /img/og-cover.jpg
+  effect: false
+
+# 统一关闭全站 400px 顶部 banner（词条页自动在正文上方渲染 #post-info）
+disable_top_img: true
+category_img: false
+tag_img: false
+
+cover:
+  index_enable: false
+  aside_enable: false
+  archives_enable: false
+
+# 主题色（湖水青 #3A9D9D，正文链接改用达标深青 #2A7373）
 theme_color:
   enable: true
   main: "#3A9D9D"
-  paginator: "#2D7A7A"
-  button_hover: "#2D7A7A"
+  paginator: "#2A7373"
+  button_hover: "#2A7373"
   text_selection: "#3A9D9D"
+  link_color: "#2A7373"
+  meta_theme_color_light: "#FAFCFC"
+  meta_theme_color_dark: "#0E1616"
+
+# 深色模式
+darkmode:
+  enable: true
+  button: true
 
 # 代码高亮
 highlight_theme: mac
@@ -29,714 +59,97 @@ footer:
   owner:
     enable: true
     since: 2026
-    name: twins.ren
+  copyright:
+    enable: false
   custom_text: <span class="footer-tagline">双胞胎育儿百科与资源导航</span>
 
 # 文章 meta
 post_meta:
   page:
     date_type: created
+    categories: true
+    tags: false
   post:
     author: false
     date_type: created
     categories: true
     tags: true
 
-# 侧栏
+# 文章页目录、打赏、相关词条与分享
+toc:
+  post: true
+  page: false
+  number: true
+  expand: false
+  scroll_percent: true
+
+post_copyright:
+  enable: true
+  decode: false
+  license: CC BY-NC-SA 4.0
+  license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+reward:
+  enable: false
+
+related_post:
+  enable: true
+  limit: 6
+  date_type: created
+
+# 禁用第三方分享脚本（不引入外链 sharejs）
+share:
+  use: false
+
+# 侧栏（精简，仅保留公告栏）
 aside:
   enable: true
   position: right
-  card_author: false
-  card_announcement: false
-  card_categories: true
-  card_tags: true
-  card_archives: false
+  card_author:
+    enable: false
+  card_announcement:
+    enable: true
+    content: 双胞胎家庭专属育儿百科与资源导航。<br>微信搜索关注公众号「<strong>孖仔帮</strong>」，获取更多实战干货。
+  card_recent_post:
+    enable: false
+  card_newest_comments:
+    enable: false
+  card_categories:
+    enable: false
+  card_tags:
+    enable: false
+  card_archives:
+    enable: false
+  card_webinfo:
+    enable: false
 
-# 搜索：本地搜索
+# 本地搜索
 search:
   use: local_search
 
-# 文章页配置
-post:
-  toc:
-    enable: true
-    number: true
-  reward:
-    enable: false
-  related_post:
-    enable: true
-    limit: 6
-    date_type: created
-
-# 图片懒加载
+# 图片懒加载：走浏览器原生 loading="lazy"，不引入 jsdelivr 的 vanilla-lazyload
 lazyload:
   enable: true
+  native: true
 
-# 自定义 CSS 注入
+# 第三方资源自托管，关闭所有外部 CDN
+CDN:
+  internal_provider: local
+  third_party_provider: local
+  option:
+    fontawesome: /lib/fontawesome/css/all.min.css
+
+# 关闭不蒜子统计（零外部请求，符合隐私声明）
+busuanzi:
+  site_uv: false
+  site_pv: false
+  page_pv: false
+
+# 外链静态资源注入
 inject:
   head:
-    - |
-      <style>
-      /* ============================================================
-         twins.ren 全局样式 - 基于 UI 规范
-         主色：湖水青 #3A9D9D
-         辅色：琥珀金 #D4A24A
-         ============================================================ */
-
-      /* 设计 Token */
-      :root {
-        /* 色板 */
-        --color-primary: #3A9D9D;
-        --color-primary-strong: #2D7A7A;
-        --color-primary-soft: #E5F3F3;
-        --color-secondary: #D4A24A;
-        --color-secondary-strong: #B8892A;
-        --color-secondary-soft: #FBF3E1;
-        --color-accent: #7CB9A8;
-        --color-bg: #FAFCFC;
-        --color-surface: #FFFFFF;
-        --color-surface-alt: #F0F5F5;
-        --color-border: #D8E4E4;
-        --color-border-strong: #B8CCCC;
-        --color-text: #1A2E2E;
-        --color-text-secondary: #4A6666;
-        --color-text-tertiary: #6A8888;
-        --color-text-inverse: #F8FCFC;
-        --color-success: #2E8B57;
-        --color-warning: #C68A00;
-        --color-error: #C44536;
-
-        /* 阴影 */
-        --shadow-sm: 0 1px 2px rgba(26, 46, 46, 0.05);
-        --shadow-md: 0 3px 8px rgba(26, 46, 46, 0.08);
-        --shadow-lg: 0 8px 24px rgba(26, 46, 46, 0.10);
-
-        /* 圆角 */
-        --radius-card: 12px;
-        --radius-media: 8px;
-        --radius-pill: 999px;
-        --radius-input: 8px;
-
-        /* 覆盖 Butterfly 变量 */
-        --theme-color: #3A9D9D;
-        --theme-color-strong: #2D7A7A;
-        --theme-color-soft: #E5F3F3;
-        --bg-color: #FAFCFC;
-        --text-color: #1A2E2E;
-        --text-secondary: #4A6666;
-        --text-tertiary: #6A8888;
-        --border-color: #D8E4E4;
-        --card-bg: #FFFFFF;
-        --btn-bg: #2D7A7A;
-        --btn-color: #F8FCFC;
-        --btn-hover-bg: #3A9D9D;
-        --btn-hover-color: #FFFFFF;
-        --link-color: #2D7A7A;
-        --link-hover-color: #3A9D9D;
-      }
-
-      /* 全站基础 */
-      body {
-        font-family: "SF Pro Display", "Segoe UI", "PingFang SC",
-                     "HarmonyOS Sans SC", "MiSans", "Source Han Sans SC",
-                     "Noto Sans SC", "Microsoft YaHei", sans-serif;
-        background-color: var(--color-bg);
-        color: var(--color-text);
-        line-height: 1.7;
-      }
-
-      /* 链接 */
-      a {
-        color: var(--color-primary-strong);
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 2px;
-        transition: color 0.15s ease;
-      }
-
-      a:hover {
-        color: var(--color-primary);
-      }
-
-      /* 导航栏 */
-      #nav {
-        background: rgba(250, 252, 252, 0.95);
-        backdrop-filter: blur(8px);
-        border-bottom: 1px solid var(--color-border);
-      }
-
-      #nav .site-name {
-        color: var(--color-text);
-        font-weight: 700;
-      }
-
-      #nav a:hover,
-      #nav a.active {
-        color: var(--color-primary-strong);
-      }
-
-      #nav a.active::after {
-        background-color: var(--color-primary);
-      }
-
-      /* 页面标题 */
-      h1 {
-        font-size: 26px;
-        font-weight: 700;
-        color: var(--color-text);
-        line-height: 1.4;
-      }
-
-      @media (min-width: 768px) {
-        h1 {
-          font-size: 32px;
-        }
-      }
-
-      h2 {
-        font-size: 20px;
-        font-weight: 600;
-        color: var(--color-text);
-        line-height: 1.5;
-      }
-
-      @media (min-width: 768px) {
-        h2 {
-          font-size: 24px;
-        }
-      }
-
-      h3 {
-        font-size: 17px;
-        font-weight: 600;
-        color: var(--color-text);
-      }
-
-      @media (min-width: 768px) {
-        h3 {
-          font-size: 19px;
-        }
-      }
-
-      /* 卡片基础 */
-      .card {
-        border-radius: var(--radius-card);
-        border: 1px solid var(--color-border);
-        background: var(--color-surface);
-        transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
-      }
-
-      .card:hover {
-        box-shadow: var(--shadow-md);
-        transform: translateY(-2px);
-        border-color: var(--color-primary);
-      }
-
-      /* 按钮 */
-      .btn-beautify {
-        background-color: var(--color-primary-strong);
-        color: var(--color-text-inverse);
-        border-radius: var(--radius-pill);
-        border: none;
-        transition: background-color 0.15s ease, transform 0.12s ease;
-      }
-
-      .btn-beautify:hover {
-        background-color: var(--color-primary);
-        color: var(--color-text-inverse);
-        transform: translateY(-2px);
-      }
-
-      /* 分类/标签 pill */
-      .category-pill,
-      .tag-pill,
-      .tag a {
-        display: inline-flex;
-        align-items: center;
-        padding: 0 12px;
-        height: 36px;
-        border-radius: var(--radius-pill);
-        background: var(--color-surface-alt);
-        color: var(--color-text);
-        font-size: 13px;
-        text-decoration: none;
-        transition: all 0.15s ease;
-        border: none;
-      }
-
-      .category-pill:hover,
-      .tag-pill:hover,
-      .tag a:hover {
-        background: var(--color-primary);
-        color: var(--color-text-inverse);
-      }
-
-      /* 分页 */
-      .pagination .page-number {
-        border-radius: 8px;
-        min-width: 40px;
-        height: 40px;
-      }
-
-      .pagination .page-number:hover {
-        background: var(--color-primary-soft);
-      }
-
-      .pagination .page-number.current {
-        background: var(--color-primary-strong);
-        border-color: var(--color-primary-strong);
-      }
-
-      /* 页脚 */
-      #footer {
-        background: var(--color-surface-alt);
-        border-top: 1px solid var(--color-border);
-      }
-
-      #footer .footer-tagline {
-        color: var(--color-text-tertiary);
-      }
-
-      /* 文章页 */
-      .post-content {
-        font-size: 15px;
-        line-height: 1.8;
-        color: var(--color-text);
-      }
-
-      @media (min-width: 768px) {
-        .post-content {
-          font-size: 17px;
-          line-height: 1.9;
-        }
-      }
-
-      .post-content p {
-        margin-bottom: 1em;
-      }
-
-      .post-content h2 {
-        margin-top: 2em;
-        margin-bottom: 0.8em;
-        padding-bottom: 0.3em;
-        border-bottom: 1px solid var(--color-border);
-      }
-
-      .post-content h3 {
-        margin-top: 1.5em;
-        margin-bottom: 0.5em;
-      }
-
-      .post-content ul,
-      .post-content ol {
-        padding-left: 1.5em;
-        margin-bottom: 1em;
-      }
-
-      .post-content li {
-        margin-bottom: 0.5em;
-      }
-
-      .post-content img {
-        border-radius: var(--radius-media);
-        margin: 1.5em auto;
-      }
-
-      .post-content code {
-        background: var(--color-surface-alt);
-        padding: 2px 6px;
-        border-radius: 4px;
-        font-size: 0.9em;
-      }
-
-      .post-content pre {
-        background: #1e293b;
-        border-radius: var(--radius-media);
-        padding: 1em;
-        overflow-x: auto;
-      }
-
-      .post-content pre code {
-        background: transparent;
-        padding: 0;
-      }
-
-      /* 侧栏 */
-      .aside-content {
-        background: var(--color-surface);
-        border-radius: var(--radius-card);
-        border: 1px solid var(--color-border);
-        padding: 16px;
-      }
-
-      .card-archives ul,
-      .card-categories ul,
-      .card-tags ul {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-      }
-
-      /* 相关文章 */
-      .relatedPosts {
-        margin-top: 2em;
-        padding-top: 1.5em;
-        border-top: 1px solid var(--color-border);
-      }
-
-      .relatedPosts .headline {
-        font-size: 20px;
-        font-weight: 600;
-        color: var(--color-text);
-      }
-
-      .relatedPosts-list {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-      }
-
-      @media (min-width: 768px) {
-        .relatedPosts-list {
-          grid-template-columns: repeat(3, 1fr);
-          gap: 16px;
-        }
-      }
-
-      .relatedPosts-list a {
-        display: block;
-        padding: 12px;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-card);
-        text-decoration: none;
-        transition: all 0.15s ease;
-      }
-
-      .relatedPosts-list a:hover {
-        box-shadow: var(--shadow-sm);
-        border-color: var(--color-primary);
-      }
-
-      .relatedPosts-list .title {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--color-text);
-        line-height: 1.4;
-      }
-
-      /* 面包屑 */
-      .breadcrumb {
-        font-size: 13px;
-        color: var(--color-text-tertiary);
-        margin-bottom: 16px;
-      }
-
-      .breadcrumb a {
-        color: var(--color-text-tertiary);
-      }
-
-      .breadcrumb a:hover {
-        color: var(--color-primary-strong);
-      }
-
-      /* 移动端适配 */
-      @media (max-width: 640px) {
-        body {
-          font-size: 15px;
-        }
-
-        .post-content {
-          font-size: 15px;
-        }
-      }
-
-      /* 无障碍：焦点态 */
-      :focus-visible {
-        outline: 2px solid var(--color-primary-strong);
-        outline-offset: 2px;
-        border-radius: 2px;
-      }
-
-      /* 无障碍：动效偏好 */
-      @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
-          transition-duration: 0.01ms !important;
-          animation-duration: 0.01ms !important;
-        }
-      }
-
-      /* ============================================================
-         增强视觉效果 - 独特设计元素
-         ============================================================ */
-
-      /* Hero 区域渐变装饰 */
-      .twins-home::before {
-        content: "";
-        position: absolute;
-        top: -100px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 600px;
-        height: 600px;
-        background: radial-gradient(circle, rgba(58, 157, 157, 0.08) 0%, transparent 70%);
-        pointer-events: none;
-        z-index: -1;
-      }
-
-      @media (min-width: 1024px) {
-        .twins-home::before {
-          width: 800px;
-          height: 800px;
-        }
-      }
-
-      /* 搜索框增强 */
-      .search-form {
-        position: relative;
-        overflow: visible;
-      }
-
-      .search-form::after {
-        content: "";
-        position: absolute;
-        inset: -1px;
-        border-radius: 9px;
-        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-        opacity: 0;
-        z-index: -1;
-        transition: opacity 0.2s ease;
-      }
-
-      .search-input:focus ~ .search-form::after {
-        opacity: 0.15;
-      }
-
-      /* 分类 pills 动效 */
-      .category-pill {
-        position: relative;
-        overflow: hidden;
-      }
-
-      .category-pill::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.2) 50%, transparent 70%);
-        transform: translateX(-100%);
-        transition: transform 0.4s ease;
-      }
-
-      .category-pill:hover::before {
-        transform: translateX(100%);
-      }
-
-      /* 年龄 pills 特殊样式 */
-      .age-pills .category-pill {
-        background: linear-gradient(135deg, var(--color-surface-alt) 0%, rgba(58, 157, 157, 0.05) 100%);
-        font-weight: 600;
-      }
-
-      .age-pills .category-pill:hover {
-        background: linear-gradient(135deg, var(--color-primary-soft) 0%, var(--color-primary) 100%);
-        color: var(--color-text-inverse);
-      }
-
-      /* 词条卡片增强 */
-      .entry-card {
-        position: relative;
-        overflow: hidden;
-      }
-
-      .entry-card::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 4px;
-        height: 100%;
-        background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-accent) 100%);
-        opacity: 0;
-        transition: opacity 0.2s ease;
-      }
-
-      .entry-card:hover::before {
-        opacity: 1;
-      }
-
-      .entry-card:hover .entry-icon {
-        transform: scale(1.08);
-        background: linear-gradient(135deg, var(--color-primary-soft) 0%, rgba(58, 157, 157, 0.15) 100%);
-      }
-
-      .entry-icon {
-        transition: transform 0.2s ease, background 0.2s ease;
-      }
-
-      /* 资源卡片增强 */
-      .resource-card {
-        position: relative;
-      }
-
-      .resource-card::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(135deg, rgba(212, 162, 74, 0.03) 0%, transparent 50%);
-        opacity: 0;
-        transition: opacity 0.2s ease;
-        border-radius: inherit;
-        pointer-events: none;
-      }
-
-      .resource-card:hover::before {
-        opacity: 1;
-      }
-
-      .resource-card:hover .resource-icon {
-        transform: rotate(-5deg) scale(1.05);
-      }
-
-      .resource-icon {
-        transition: transform 0.2s ease;
-      }
-
-      /* Section 标题装饰 */
-      .section-title::after {
-        content: "";
-        display: block;
-        width: 32px;
-        height: 3px;
-        background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
-        border-radius: 2px;
-        margin-top: 8px;
-      }
-
-      .section-head .section-title::after {
-        display: none;
-      }
-
-      /* 段落首字放大（文章页） */
-      .post-content > p:first-of-type::first-letter {
-        float: left;
-        font-size: 3em;
-        line-height: 1;
-        font-weight: 700;
-        color: var(--color-primary);
-        margin: 0.1em 0.15em 0 0;
-      }
-
-      /* 引用块增强 */
-      .post-content blockquote {
-        border-left: 4px solid var(--color-primary);
-        background: linear-gradient(90deg, var(--color-primary-soft) 0%, transparent 100%);
-        padding: 16px 20px;
-        margin: 1.5em 0;
-        border-radius: 0 var(--radius-media) var(--radius-media) 0;
-      }
-
-      .post-content blockquote p:last-child {
-        margin-bottom: 0;
-      }
-
-      /* 目录美化 */
-      .toc {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-card);
-        padding: 16px 20px;
-      }
-
-      .toc .toc-item {
-        margin: 8px 0;
-      }
-
-      .toc .toc-link {
-        display: block;
-        padding: 4px 8px;
-        border-radius: 4px;
-        transition: background 0.15s ease;
-      }
-
-      .toc .toc-link:hover {
-        background: var(--color-primary-soft);
-      }
-
-      .toc .toc-link.active {
-        background: var(--color-primary);
-        color: var(--color-text-inverse);
-      }
-
-      /* 页面过渡动效 */
-      @keyframes fadeInUp {
-        from {
-          opacity: 0;
-          transform: translateY(20px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      .twins-home > * {
-        animation: fadeInUp 0.5s ease forwards;
-      }
-
-      .twins-home > *:nth-child(1) { animation-delay: 0.1s; }
-      .twins-home > *:nth-child(2) { animation-delay: 0.15s; }
-      .twins-home > *:nth-child(3) { animation-delay: 0.2s; }
-      .twins-home > *:nth-child(4) { animation-delay: 0.25s; }
-      .twins-home > *:nth-child(5) { animation-delay: 0.3s; }
-
-      /* 推荐阅读区块 */
-      .relatedPosts {
-        position: relative;
-        overflow: hidden;
-      }
-
-      .relatedPosts::before {
-        content: "相关阅读";
-        position: absolute;
-        top: -8px;
-        left: 0;
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--color-primary);
-        opacity: 0.6;
-      }
-
-      /* 响应式增强 */
-      @media (max-width: 640px) {
-        .twins-home::before {
-          display: none;
-        }
-
-        .entry-card::before {
-          display: none;
-        }
-
-        .post-content > p:first-of-type::first-letter {
-          font-size: 2em;
-        }
-      }
-
-      /* 打印优化 */
-      @media print {
-        .twins-home::before,
-        .entry-card::before,
-        .resource-card::before {
-          display: none;
-        }
-
-        .category-pill,
-        .entry-card,
-        .resource-card {
-          break-inside: avoid;
-        }
-      }
-      </style>
+    - '<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">'
+    - '<link rel="stylesheet" href="/css/twins-tokens.css">'
+    - '<link rel="stylesheet" href="/css/twins-dark.css">'
+  bottom:
+    - '<script defer src="/js/twins.js"></script>'

@@ -1,0 +1,235 @@
+/* ============================================================
+   twins.ren 深色模式 - 青调色板（依据 UI 规范 v1.1 第 1.2.3 章）
+   使用 html[data-theme="dark"]（权重 0,1,1）覆盖 :root 与主题 [data-theme='dark']（0,1,0）
+   ============================================================ */
+
+html[data-theme="dark"] {
+  /* 品牌色（深色版） */
+  --color-primary: #5CC4C4;
+  --color-primary-strong: #5CC4C4;
+  --color-primary-hover: #7AD5D5;
+  --color-primary-soft: #173535;
+  --color-primary-faint: #132626;
+  --color-secondary-text: #E8B85A;
+  --color-secondary: #E8B85A;
+  --color-secondary-mark: #E8B85A;
+  --color-secondary-soft: #352B18;
+  --color-secondary-faint: #241D12;
+
+  /* 背景与表面（青调三级台阶） */
+  --color-bg: #0E1616;
+  --color-surface: #152020;
+  --color-surface-alt: #1B2929;
+  --color-border: #2A3C3C;
+  --color-border-strong: #5E7C7C;
+
+  /* 文字（深色版） */
+  --color-text: #DCEAEA;
+  --color-text-secondary: #A8BEBE;
+  --color-text-tertiary: #85A0A0;
+  --color-text-inverse: #0E1616;
+
+  /* 功能色（深色版） */
+  --color-success: #6FD19B;
+  --color-success-soft: #142B20;
+  --color-warning: #E8B85A;
+  --color-warning-soft: #352B18;
+  --color-error: #F08A80;
+  --color-error-soft: #381B1A;
+  --color-info: #5CC4C4;
+
+  /* 阴影（深色下收敛） */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 3px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.55);
+
+  /* Butterfly 5.7.3 全部 39 个运行时 CSS 变量覆盖 */
+  --global-bg: #0E1616;
+  --global-font-size: 14px;
+  --font-color: #DCEAEA;
+  --card-bg: #152020;
+  --card-box-shadow: 0 3px 8px 6px rgba(0, 0, 0, 0.35);
+  --card-hover-box-shadow: 0 3px 8px 6px rgba(0, 0, 0, 0.5);
+  --card-meta: #85A0A0;
+  --sidebar-bg: #152020;
+  --sidebar-menu-bg: #1B2929;
+  --text-highlight-color: #DCEAEA;
+  --hr-border: #2A3C3C;
+  --hr-before-color: #5E7C7C;
+  --headline-presudo: #5CC4C4;
+  --pseudo-hover: #7AD5D5;
+  --reward-pop: #1B2929;
+  --search-bg: #152020;
+  --search-input-color: #DCEAEA;
+  --search-a-color: #DCEAEA;
+  --blockquote-bg: #173535;
+  --blockquote-color: #A8BEBE;
+  --toc-link-color: #A8BEBE;
+  --btn-bg: #5CC4C4;
+  --btn-color: #0E1616;
+  --btn-hover-color: #7AD5D5;
+  --default-bg-color: #173535;
+  --scrollbar-color: #5E7C7C;
+  --text-bg-hover: #1B2929;
+  --light-grey: #DCEAEA;
+  --dark-grey: #5E7C7C;
+  --white: #DCEAEA;
+  --preloader-bg: #0E1616;
+  --preloader-color: #DCEAEA;
+  --zoom-bg: #0E1616;
+  --tab-border-color: #2A3C3C;
+  --tab-button-bg: #1B2929;
+  --tab-button-color: #A8BEBE;
+  --tab-button-hover-bg: #2A3C3C;
+  --tab-button-active-bg: #0E1616;
+  --mark-bg: rgba(0, 0, 0, 0.6);
+}
+
+/* 导航栏深色青调覆盖 */
+html[data-theme="dark"] #page-header.not-top-img > #nav,
+html[data-theme="dark"] #nav {
+  background: rgba(21, 32, 32, 0.92);
+  border-bottom-color: #2A3C3C;
+}
+
+html[data-theme="dark"] #page-header.not-top-img #nav a,
+html[data-theme="dark"] #nav a,
+html[data-theme="dark"] #nav .site-name,
+html[data-theme="dark"] #nav-darkmode {
+  color: #DCEAEA;
+}
+
+html[data-theme="dark"] #nav a:hover,
+html[data-theme="dark"] #nav a.active,
+html[data-theme="dark"] #nav-darkmode:hover {
+  color: #5CC4C4;
+}
+
+html[data-theme="dark"] #nav-darkmode:hover {
+  background: var(--color-primary-soft);
+}
+
+/* 站点自有组件深色联动 */
+html[data-theme="dark"] .layout > div:first-child:not(.recent-posts),
+html[data-theme="dark"] .twins-hero,
+html[data-theme="dark"] .topic-card,
+html[data-theme="dark"] .entry-card,
+html[data-theme="dark"] .story-card,
+html[data-theme="dark"] .resource-card,
+html[data-theme="dark"] .resource-group-pill,
+html[data-theme="dark"] .relatedPosts-list a,
+html[data-theme="dark"] .coverage-item,
+html[data-theme="dark"] .site-card,
+html[data-theme="dark"] #aside-content .card-widget,
+html[data-theme="dark"] .recent-post-item {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+html[data-theme="dark"] .aside-content {
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+}
+
+html[data-theme="dark"] #sidebar #sidebar-menus {
+  background: var(--color-surface);
+}
+
+html[data-theme="dark"] #page:has(.twins-home) {
+  background: transparent;
+  border: none;
+}
+
+html[data-theme="dark"] .category-pill,
+html[data-theme="dark"] .tag-pill,
+html[data-theme="dark"] .stage-pill,
+html[data-theme="dark"] .filter-pill {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+html[data-theme="dark"] .category-pill:hover,
+html[data-theme="dark"] .tag-pill:hover,
+html[data-theme="dark"] .stage-pill:hover,
+html[data-theme="dark"] .stage-pill.is-remembered,
+html[data-theme="dark"] .stage-pill[aria-pressed="true"],
+html[data-theme="dark"] .filter-pill:hover,
+html[data-theme="dark"] .filter-pill.is-active,
+html[data-theme="dark"] .filter-pill[aria-pressed="true"] {
+  background: var(--color-primary-strong);
+  color: var(--color-text-inverse);
+  border-color: var(--color-primary-strong);
+}
+
+html[data-theme="dark"] .twins-wechat-card,
+html[data-theme="dark"] .topic-intro,
+html[data-theme="dark"] .stage-intro,
+html[data-theme="dark"] .about-intro,
+html[data-theme="dark"] .hero-fallback-card {
+  background: var(--color-primary-faint);
+  border-color: var(--color-border);
+}
+
+html[data-theme="dark"] .twins-disclaimer,
+html[data-theme="dark"] .stories-filters,
+html[data-theme="dark"] .about-privacy,
+html[data-theme="dark"] .twins-empty-state,
+html[data-theme="dark"] .post-copyright,
+html[data-theme="dark"] #footer {
+  background: var(--color-surface-alt);
+  border-color: var(--color-border);
+}
+
+html[data-theme="dark"] .tag_share .post-meta__tags {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+html[data-theme="dark"] .tag_share .post-meta__tags:hover {
+  background: var(--color-primary-strong);
+  color: var(--color-text-inverse);
+  border-color: var(--color-primary-strong);
+}
+
+html[data-theme="dark"] .ai-img-caption {
+  color: var(--color-text-tertiary);
+}
+
+html[data-theme="dark"] .hero-search-trigger {
+  background: var(--color-bg);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-tertiary);
+}
+
+html[data-theme="dark"] .post-content {
+  color: var(--color-text);
+}
+
+html[data-theme="dark"] .post-content a {
+  color: var(--color-primary-strong);
+}
+
+html[data-theme="dark"] .post-content code {
+  background: var(--color-surface-alt);
+}
+
+html[data-theme="dark"] .post-content pre {
+  background: #101818;
+}
+
+html[data-theme="dark"] .post-content blockquote {
+  background: var(--color-primary-soft);
+  color: var(--color-text-secondary);
+}
+
+html[data-theme="dark"] #local-search .search-dialog {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+html[data-theme="dark"] #footer #footer-wrap,
+html[data-theme="dark"] #footer #footer-wrap a {
+  color: var(--color-text-secondary);
+}
