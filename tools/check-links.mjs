@@ -55,8 +55,17 @@ const REQUIRED_PATHS = [
   'img/about.webp',
   'img/og-cover.jpg',
   'img/wechat-qr.jpg',
-  'lib/fontawesome/css/all.min.css'
+  'lib/fontawesome/css/all.min.css',
+  'lib/fontawesome/webfonts/fa-solid-900.woff2',
+  'lib/fontawesome/webfonts/fa-regular-400.woff2',
+  'lib/fontawesome/webfonts/fa-brands-400.woff2',
+  'lib/fontawesome/webfonts/fa-v4compatibility.woff2',
+  ...EXPECTED_TOPIC_SLUGS.map(s => `img/topics/${s}.webp`),
+  ...EXPECTED_STAGE_SLUGS.map(s => `img/stages/${s}.webp`)
 ];
+
+const EXPECTED_MIN_POSTS = 51;
+const NON_BRAND_FA_PREFIXES = new Set(['fas', 'far', 'fal', 'fat', 'fad', 'fa-solid', 'fa-regular', 'fa-light', 'fa-thin', 'fa-duotone']);
 
 const errors = [];
 function fail(category, detail) {
@@ -145,7 +154,8 @@ let checkedFaTokens = 0;
 
 const linkTagRe = /<(a|img|link|script)\b([^>]*)>/gi;
 const attrRe = /\b(href|src|rel)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
-const classTagRe = /<(?:i|span|button|a|div)\b[^>]*\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi;
+const classTagRe = /<[a-z][a-z0-9-]*\b[^>]*\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi;
+let renderedPostPages = 0;
 
 for (const file of htmlFiles) {
   const relFile = path.relative(PUBLIC_DIR, file);
@@ -164,6 +174,21 @@ for (const file of htmlFiles) {
     fail('旧信息残留', `${relFile} 仍包含未确认的 contact@twins.ren`);
   }
 
+  // 2b-2) 词条详情页结构校验：唯一免责声明 + 无旧免责残留 + hidden 广告槽
+  if (html.includes('id="post"') && html.includes('id="article-container"')) {
+    renderedPostPages += 1;
+    const disclaimerCount = (html.match(/class="twins-disclaimer"/g) || []).length;
+    if (disclaimerCount !== 1) {
+      fail('免责声明数量', `${relFile} .twins-disclaimer 数量异常: ${disclaimerCount}（预期 1）`);
+    }
+    if (/<blockquote>\s*<p>(?:<strong>)?免责声明(?:<\/strong>)?[：:]/.test(html)) {
+      fail('旧免责残留', `${relFile} 仍包含未清理的旧免责声明 blockquote`);
+    }
+    if (!/<section\b[^>]*class="featured-slot"[^>]*\bhidden\b/.test(html)) {
+      fail('广告槽缺失', `${relFile} 缺少默认 hidden 的 section.featured-slot`);
+    }
+  }
+
   // 2c) 扫描 a/img/link/script 标签
   let tagMatch;
   linkTagRe.lastIndex = 0;
@@ -180,13 +205,17 @@ for (const file of htmlFiles) {
     const url = tag === 'a' || tag === 'link' ? attrs.href : attrs.src;
     if (!url) continue;
 
-    // 禁止外部 script / stylesheet
+    // 禁止外部 script / stylesheet / preload 资源
     if (tag === 'script' && /^(https?:)?\/\//i.test(url)) {
       fail('外部脚本', `${relFile} 引用外部脚本: ${url}`);
       continue;
     }
-    if (tag === 'link' && /\bstylesheet\b/i.test(attrs.rel || '') && /^(https?:)?\/\//i.test(url)) {
-      fail('外部样式', `${relFile} 引用外部样式表: ${url}`);
+    if (
+      tag === 'link' &&
+      /\b(stylesheet|preload|prefetch|modulepreload)\b/i.test(attrs.rel || '') &&
+      /^(https?:)?\/\//i.test(url)
+    ) {
+      fail('外部样式/资源', `${relFile} 引用外部 ${attrs.rel}: ${url}`);
       continue;
     }
 
@@ -200,7 +229,7 @@ for (const file of htmlFiles) {
     }
   }
 
-  // 2d) 扫描 Font Awesome 类名与 fa-weixin 必须配 fab
+  // 2d) 扫描 Font Awesome 类名与 fa-weixin 仅限 fab/fa-brands
   let cm;
   classTagRe.lastIndex = 0;
   while ((cm = classTagRe.exec(html)) !== null) {
@@ -213,14 +242,18 @@ for (const file of htmlFiles) {
       if (faDefinedClasses.size > 0 && !faDefinedClasses.has(token)) {
         fail('无效 FA 图标', `${relFile} 使用了 FA 7.3.1 中不存在的类: ${token}`);
       }
-      if (token === 'fa-weixin' && !tokens.includes('fab') && !tokens.includes('fa-brands')) {
-        fail('微信图标前缀错误', `${relFile} 使用 fa-weixin 但缺少 fab/fa-brands 前缀（class="${classStr}"）`);
+      if (token === 'fa-weixin') {
+        const hasBrand = tokens.includes('fab') || tokens.includes('fa-brands');
+        const hasNonBrand = tokens.some(t => NON_BRAND_FA_PREFIXES.has(t));
+        if (!hasBrand || hasNonBrand) {
+          fail('微信图标前缀错误', `${relFile} 使用 fa-weixin 但前缀必须仅限 fab/fa-brands（class="${classStr}"）`);
+        }
       }
     }
   }
 }
 
-// 2e) 也检查站点自写 JS 中的 fa-* 类名
+// 2e) 检查站点自写 JS、CSS 与索引文件：FA 类名 / 外部依赖 / 旧邮箱残留
 const customJsPath = path.join(PUBLIC_DIR, 'js/twins.js');
 if (fs.existsSync(customJsPath)) {
   const jsText = fs.readFileSync(customJsPath, 'utf8');
@@ -230,6 +263,31 @@ if (fs.existsSync(customJsPath)) {
     checkedFaTokens += 1;
     if (faDefinedClasses.size > 0 && !faDefinedClasses.has(jm[0])) {
       fail('无效 FA 图标', `js/twins.js 使用了不存在的类: ${jm[0]}`);
+    }
+  }
+  if (jsText.includes('contact@twins.ren')) {
+    fail('旧信息残留', 'js/twins.js 仍包含 contact@twins.ren');
+  }
+}
+
+const cssFiles = walkFiles(PUBLIC_DIR, f => f.endsWith('.css'));
+for (const cssFile of cssFiles) {
+  const relCss = path.relative(PUBLIC_DIR, cssFile);
+  const cssText = fs.readFileSync(cssFile, 'utf8');
+  if (/@import\s+(?:url\()?\s*['"]?(?:https?:)?\/\//i.test(cssText)) {
+    fail('外部样式', `${relCss} 包含外部 @import`);
+  }
+  if (/url\(\s*['"]?(?:https?:)?\/\//i.test(cssText)) {
+    fail('外部资源', `${relCss} 包含外部 url() 引用`);
+  }
+}
+
+for (const extraRel of ['search.xml', 'sitemap.xml', 'robots.txt']) {
+  const full = path.join(PUBLIC_DIR, extraRel);
+  if (fs.existsSync(full)) {
+    const content = fs.readFileSync(full, 'utf8');
+    if (content.includes('contact@twins.ren')) {
+      fail('旧信息残留', `${extraRel} 仍包含 contact@twins.ren`);
     }
   }
 }
@@ -306,8 +364,14 @@ if (fs.existsSync(resourcesJsonPath)) {
   fail('静态数据', 'source/_data/resources.json 缺失');
 }
 
-// 5) 校验全部词条 front matter（1 主题 category + 至少 1 个阶段 tag）
+// 5) 校验全部词条 front matter（数量 >= 51、1 主题 category + 至少 1 个阶段 tag）
 const postFiles = walkFiles(path.join(SOURCE_DIR, '_posts'), f => f.endsWith('.md'));
+if (postFiles.length < EXPECTED_MIN_POSTS) {
+  fail('词条数量', `source/_posts 词条数量(${postFiles.length}) 少于预期下限 ${EXPECTED_MIN_POSTS}`);
+}
+if (renderedPostPages !== postFiles.length) {
+  fail('词条数量', `渲染词条详情页(${renderedPostPages}) 与 source/_posts(${postFiles.length}) 不一致`);
+}
 function parseListField(fm, key) {
   const inlineRe = new RegExp(`^${key}:\\s*\\[(.*?)\\]\\s*$`, 'm');
   const inlineMatch = fm.match(inlineRe);
@@ -317,15 +381,15 @@ function parseListField(fm, key) {
       .map(s => s.trim().replace(/^['"]|['"]$/g, ''))
       .filter(Boolean);
   }
-  const blockRe = new RegExp(`^${key}:\\s*\\n((?:[ \\t]+-\\s+.*\\n?)+)`, 'm');
+  const blockRe = new RegExp(`^${key}:\\s*\\r?\\n((?:[ \\t]+-\\s+.*\\r?\\n?)+)`, 'm');
   const blockMatch = fm.match(blockRe);
   if (blockMatch) {
     return blockMatch[1]
-      .split('\n')
+      .split(/\r?\n/)
       .map(l => l.replace(/^\s*-\s*/, '').trim().replace(/^['"]|['"]$/g, ''))
       .filter(Boolean);
   }
-  const singleRe = new RegExp(`^${key}:\\s*([^\\n\\[#]+)$`, 'm');
+  const singleRe = new RegExp(`^${key}:\\s*([^\\r\\n\\[#]+)$`, 'm');
   const singleMatch = fm.match(singleRe);
   if (singleMatch && singleMatch[1].trim()) {
     return [singleMatch[1].trim().replace(/^['"]|['"]$/g, '')];
@@ -335,7 +399,7 @@ function parseListField(fm, key) {
 
 for (const postFile of postFiles) {
   const text = fs.readFileSync(postFile, 'utf8');
-  const fmMatch = text.match(/^---\n([\s\S]*?)\n---/);
+  const fmMatch = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   const name = path.basename(postFile);
   if (!fmMatch) {
     fail('词条格式', `${name} 缺少 front matter`);
@@ -354,8 +418,9 @@ for (const postFile of postFiles) {
 
 // 6) 输出结果
 console.log('=== twins.ren 构建产物校验报告 ===');
-console.log(`扫描 HTML 页面: ${htmlFiles.length} 个`);
+console.log(`扫描 HTML 页面: ${htmlFiles.length} 个（其中词条详情页 ${renderedPostPages} 篇）`);
 console.log(`核验站内链接/资源: ${checkedInternalLinks} 条`);
+console.log(`核验 CSS 文件无外部依赖: ${cssFiles.length} 个`);
 console.log(`核验 Font Awesome 图标引用: ${checkedFaTokens} 处（FA 7.3.1 定义类 ${faDefinedClasses.size} 个）`);
 console.log(`核验词条 Front Matter: ${postFiles.length} 篇`);
 
