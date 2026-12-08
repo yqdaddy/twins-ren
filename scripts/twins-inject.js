@@ -9,6 +9,7 @@
  *  4) 词条详情页：去重正文旧免责 blockquote + #article-container 闭合后注入健康提醒与公众号导流卡 + 仅白名单分类注入 hidden 广告槽
  *  5) /stories/ 与 /resources/：构建期读取 source/_data/{stories,resources}.json 生成完整静态 HTML
  *  6) 全站后处理：为所有 target="_blank" 外链补齐 rel="noopener noreferrer"
+ *  7) 全站后处理：对 Butterfly <head> 注入的 saveToLocal 做 try/catch 安全加固，防止禁用 localStorage 时抛 SecurityError
  */
 
 const fs = require('fs');
@@ -812,6 +813,123 @@ function buildResourcesPageContent() {
   );
 }
 
+const HARDENED_SAVE_TO_LOCAL = `const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          return undefined
+        }
+      },
+      get: key => {
+        try {
+          const itemStr = localStorage.getItem(key)
+          if (!itemStr) return undefined
+
+          try {
+            const data = JSON.parse(itemStr)
+
+            if (data.expiry && Date.now() > data.expiry) {
+              localStorage.removeItem(key)
+              return undefined
+            }
+
+            return data.value
+          } catch (e) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+        } catch (e) {
+          return undefined
+        }
+      }
+    }`;
+
+/**
+ * 精准查找从 openBraceIndex 开始的 JS 对象花括号闭合位置（跳过字符串字面量）
+ */
+function findMatchingBraceEnd(code, openBraceIndex) {
+  let depth = 0;
+  let quote = null;
+  for (let i = openBraceIndex; i < code.length; i += 1) {
+    const ch = code[i];
+    if (quote) {
+      if (ch === '\\') {
+        i += 1;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '\'' || ch === '"' || ch === '`') {
+      quote = ch;
+      continue;
+    }
+    if (ch === '{') {
+      depth += 1;
+    } else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) return i + 1;
+    }
+  }
+  return -1;
+}
+
+/**
+ * 构建期加固 Butterfly <head> 内联的 saveToLocal：
+ * 当浏览器禁用 localStorage（抛 SecurityError / QuotaExceededError）时静默返回 undefined，
+ * 不改变正常有存储时的返回值与 TTL 过期语义，并校验 <head> 脚本中无其他裸调 localStorage。
+ */
+function hardenHeadSaveToLocal(html, pagePath) {
+  const headEnd = html.indexOf('</head>');
+  if (headEnd === -1) return html;
+
+  const headHtml = html.slice(0, headEnd);
+  const declMatch = /const\s+saveToLocal\s*=\s*\{/.exec(headHtml);
+  if (!declMatch) return html;
+
+  const openBraceIdx = declMatch.index + declMatch[0].length - 1;
+  const blockEnd = findMatchingBraceEnd(headHtml, openBraceIdx);
+  if (blockEnd === -1) {
+    throw new Error(`[twins-inject] <head> 中 saveToLocal 对象未闭合: ${pagePath}`);
+  }
+
+  const originalBlock = headHtml.slice(declMatch.index, blockEnd);
+  if (
+    !originalBlock.includes('localStorage') ||
+    !/\bset\s*:/.test(originalBlock) ||
+    !/\bget\s*:/.test(originalBlock)
+  ) {
+    throw new Error(`[twins-inject] <head> 中 saveToLocal 结构不符合预期: ${pagePath}`);
+  }
+
+  const headBefore = headHtml.slice(0, declMatch.index);
+  const headAfter = headHtml.slice(blockEnd);
+
+  // 防回归：确认 <head> 其他非 JSON-LD 脚本未新增裸调 localStorage
+  const headOthers = headBefore + headAfter;
+  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  let sm;
+  while ((sm = scriptRe.exec(headOthers)) !== null) {
+    if (/type\s*=\s*['"]application\/ld\+json['"]/i.test(sm[1])) continue;
+    if (/\blocalStorage\b/.test(sm[2])) {
+      throw new Error(`[twins-inject] <head> 脚本发现 saveToLocal 之外的裸 localStorage 调用: ${pagePath}`);
+    }
+  }
+
+  return headBefore + HARDENED_SAVE_TO_LOCAL + headAfter + html.slice(headEnd);
+}
+
+function finalizeHtml(html, pagePath) {
+  return ensureBlankLinksRel(hardenHeadSaveToLocal(html, pagePath));
+}
+
 // 使用 priority 5（早于 Butterfly post_lazyload 的默认 10），使注入的非首屏图自动走浏览器 native loading="lazy"
 hexo.extend.filter.register('after_render:html', function (str, data) {
   if (!str || !data || !data.path) return str;
@@ -829,7 +947,7 @@ hexo.extend.filter.register('after_render:html', function (str, data) {
       const intro = buildTopicIntro(slug);
       str = str.replace('<div id="category">', () => '<div id="category">\n' + intro);
     }
-    return ensureBlankLinksRel(str);
+    return finalizeHtml(str, p);
   }
 
   // 2) 阶段页及分页：仅对 4 个阶段 slug 替换标题并注入导览卡
@@ -846,30 +964,30 @@ hexo.extend.filter.register('after_render:html', function (str, data) {
         str = str.replace('<div id="tag">', () => '<div id="tag">\n' + intro);
       }
     }
-    return ensureBlankLinksRel(str);
+    return finalizeHtml(str, p);
   }
 
   // 3) 首页：index.html
   if (p === 'index.html') {
-    return ensureBlankLinksRel(injectHomeBlocks(str));
+    return finalizeHtml(injectHomeBlocks(str), p);
   }
 
   // 4) 实战精选页：stories/index.html
   if (p === 'stories/index.html') {
     const storiesHtml = buildStoriesPageContent();
-    return ensureBlankLinksRel(str.replace('<!-- TWINS_STORIES_CONTENT -->', () => storiesHtml));
+    return finalizeHtml(str.replace('<!-- TWINS_STORIES_CONTENT -->', () => storiesHtml), p);
   }
 
   // 5) 资源导航页：resources/index.html
   if (p === 'resources/index.html') {
     const resourcesHtml = buildResourcesPageContent();
-    return ensureBlankLinksRel(str.replace('<!-- TWINS_RESOURCES_CONTENT -->', () => resourcesHtml));
+    return finalizeHtml(str.replace('<!-- TWINS_RESOURCES_CONTENT -->', () => resourcesHtml), p);
   }
 
   // 6) 词条详情页（不再硬依赖 class="tag_share"，支持无标签且禁分享的回退锚点）
   if (str.includes('id="post"') && str.includes('id="article-container"')) {
-    return ensureBlankLinksRel(injectPostBottomBlocks(str, p));
+    return finalizeHtml(injectPostBottomBlocks(str, p), p);
   }
 
-  return ensureBlankLinksRel(str);
+  return finalizeHtml(str, p);
 }, 5);

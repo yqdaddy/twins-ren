@@ -226,6 +226,7 @@ let checkedBlankLinks = 0;
 let renderedPostPages = 0;
 let adAllowedPosts = 0;
 let adBlockedPosts = 0;
+let hardenedSaveToLocalPages = 0;
 
 const allTagRe = /<([a-z][a-z0-9-]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
 const classTagRe = /<[a-z][a-z0-9-]*\b[^>]*\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi;
@@ -238,6 +239,23 @@ for (const file of htmlFiles) {
   // 2a) 禁止 jsdelivr / busuanzi
   if (/cdn\.jsdelivr\.net|busuanzi\.ibruce\.info|busuanzi_value_/i.test(html)) {
     fail('第三方外链', `${relFile} 包含 jsdelivr 或 busuanzi 引用`);
+  }
+
+  // 2a-1) 确认 <head> 内联 saveToLocal 已做 try/catch 安全加固（防止主题升级导致 SecurityError 回归）
+  const headEndIdx = html.indexOf('</head>');
+  const headHtml = headEndIdx === -1 ? '' : html.slice(0, headEndIdx);
+  if (headHtml.includes('const saveToLocal')) {
+    const hasHardenedSet =
+      /set:\s*\(key,\s*value,\s*ttl\)\s*=>\s*\{\s*try\s*\{(?:(?!\bget:|\bconsole\.error\b)[\s\S])*?catch\s*\(e\)\s*\{\s*return undefined\s*\}/.test(headHtml);
+    const hasHardenedGet =
+      /get:\s*key\s*=>\s*\{\s*try\s*\{\s*const itemStr = localStorage\.getItem\(key\)[\s\S]*?catch\s*\(e\)\s*\{\s*localStorage\.removeItem\(key\)\s*return undefined\s*\}\s*\}\s*catch\s*\(e\)\s*\{\s*return undefined\s*\}/.test(headHtml);
+    if (!hasHardenedSet || !hasHardenedGet) {
+      fail('存储安全加固', `${relFile} <head> 中的 saveToLocal 未完成 try/catch 安全加固`);
+    } else {
+      hardenedSaveToLocalPages += 1;
+    }
+  } else if (relFile === 'index.html') {
+    fail('存储安全加固', 'index.html <head> 缺少 saveToLocal 定义');
   }
 
   // 2b) 禁止残留占位符或旧邮箱
@@ -579,7 +597,7 @@ for (const postFile of postFiles) {
 
 // 6) 输出结果
 console.log('=== twins.ren 构建产物校验报告 ===');
-console.log(`扫描 HTML 页面: ${htmlFiles.length} 个（其中词条详情页 ${renderedPostPages} 篇）`);
+console.log(`扫描 HTML 页面: ${htmlFiles.length} 个（其中词条详情页 ${renderedPostPages} 篇，saveToLocal 已加固 ${hardenedSaveToLocalPages} 页）`);
 console.log(`广告槽合规校验: 白名单用品词条 ${adAllowedPosts} 篇（含 hidden 槽） / 非白名单词条 ${adBlockedPosts} 篇（零广告槽）`);
 console.log(`核验站内链接/资源: ${checkedInternalLinks} 条`);
 console.log(`核验 target="_blank" 安全属性: ${checkedBlankLinks} 条`);
