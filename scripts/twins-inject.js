@@ -665,7 +665,7 @@ hexo.extend.filter.register('after_render:html', function (str, data) {
     str = str.replace(/(<div class="article-sort-title">)分类 - /, '$1主题 - ');
     if (TOPIC_BY_SLUG.has(slug)) {
       const intro = buildTopicIntro(slug);
-      str = str.replace('<div id="category">', intro + '\n<div id="category">');
+      str = str.replace('<div id="category">', '<div id="category">\n' + intro);
     }
     return str;
   }
@@ -678,7 +678,7 @@ hexo.extend.filter.register('after_render:html', function (str, data) {
       str = str.replace(/<title>标签: /, '<title>阶段: ');
       str = str.replace(/(<div class="article-sort-title">)标签 - /, '$1阶段 - ');
       const intro = buildStageIntro(slug);
-      str = str.replace('<div id="tag">', intro + '\n<div id="tag">');
+      str = str.replace('<div id="tag">', '<div id="tag">\n' + intro);
     }
     return str;
   }

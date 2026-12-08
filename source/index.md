@@ -18,7 +18,7 @@ description: 双胞胎家庭专属育儿百科与资源导航，覆盖孕期至 
       <p class="hero-stats"><!-- TWINS_HOME_STATS --></p>
       <button type="button" class="hero-search-trigger" data-action="open-search" aria-label="打开站内搜索">
         <i class="fas fa-search" aria-hidden="true"></i>
-        <span>搜「双胞胎 夜奶」「待产包」「早产」...</span>
+        <span>搜「夜奶」「待产包」「早产」...</span>
       </button>
       <!-- 2. 阶段选择器（localStorage 记忆） -->
       <div class="stage-selector" role="group" aria-label="按成长阶段查找">
