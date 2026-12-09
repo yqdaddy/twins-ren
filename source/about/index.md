@@ -79,6 +79,26 @@ description: 关于 twins.ren 双胞胎育儿百科与资源导航站、内容�
     </div>
   </section>
 
+  <section class="about-section" aria-label="版权与转载" id="版权与转载">
+    <h2><i class="fas fa-copyright" aria-hidden="true"></i>版权与转载</h2>
+    <dl class="copyright-list">
+      <dt>适用范围</dt>
+      <dd>站内词条正文与原创图表（权利人：孖仔帮）。</dd>
+      <dt>排除项</dt>
+      <dd>站点标识（Logo）、公众号名称与二维码、AI 生成配图、第三方资源链接指向的内容、「实战精选」所链接公众号文章原文。</dd>
+      <dt>非商业转载（无需逐篇授权）</dt>
+      <dd>个人或非营利用途全文转载，须：<strong>署名「作者：孖仔帮」</strong>、<strong>附原文链接</strong>、<strong>不得删改</strong>。节选或改写须另行授权。</dd>
+      <dt>商业使用</dt>
+      <dd>带广告、带货、流量分成、付费阅读、课程、App 等用途，须事先取得书面授权——请于公众号「孖仔帮」后台留言。</dd>
+      <dt>署名格式示例</dt>
+      <dd><code>作者：孖仔帮｜来源：twins.ren《词条名》（原文链接）｜全文转载，未修改</code></dd>
+      <dt>AI 说明</dt>
+      <dd>词条由 AI 辅助整理并经人工审校；配图为 AI 生成示意图。</dd>
+      <dt>历史说明</dt>
+      <dd>本站早期（2026-12-08 起）词条页曾展示 CC BY-NC-SA 4.0 许可协议，此前已依该协议进行的非商业使用不受影响；现已调整为保留所有权利。</dd>
+    </dl>
+  </section>
+
   <aside class="twins-disclaimer" aria-label="健康提醒">
     <strong class="twins-disclaimer-title">健康提醒</strong>
     <p>本站内容为双胞胎育儿经验分享，不构成医疗建议。婴幼儿健康问题请咨询专业儿科医生。</p>
