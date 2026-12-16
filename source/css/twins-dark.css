@@ -38,10 +38,10 @@ html[data-theme="dark"] {
   --color-error-soft: #381B1A;
   --color-info: #5CC4C4;
 
-  /* 阴影（深色下收敛） */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 3px 8px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.55);
+  /* 阴影（深色下收敛，更柔和） */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
 
   /* Butterfly 5.7.3 全部 39 个运行时 CSS 变量覆盖 */
   --global-bg: #0E1616;

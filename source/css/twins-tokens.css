@@ -37,10 +37,10 @@
   --color-error-soft: #FDECEB;
   --color-info: #2A7373;
 
-  /* 阴影 */
-  --shadow-sm: 0 1px 2px rgba(26, 46, 46, 0.05);
-  --shadow-md: 0 3px 8px rgba(26, 46, 46, 0.08);
-  --shadow-lg: 0 8px 24px rgba(26, 46, 46, 0.10);
+  /* 阴影（更柔和大气） */
+  --shadow-sm: 0 2px 8px rgba(26, 46, 46, 0.06);
+  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.10);
 
   /* 圆角 */
   --radius-card: 12px;
@@ -238,7 +238,7 @@ a:hover {
   margin-top: 24px;
 }
 
-/* 标题字号阶梯 */
+/* 标题字号阶梯（更醒目层级） */
 h1 {
   font-size: 26px;
   font-weight: 700;
@@ -254,7 +254,7 @@ h1 {
 
 h2 {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text);
   line-height: 1.5;
 }
@@ -267,7 +267,7 @@ h2 {
 
 h3 {
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text);
   line-height: 1.5;
 }
@@ -361,7 +361,7 @@ h3 {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .section-title {
@@ -403,12 +403,12 @@ h3 {
 .twins-home {
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 48px;
 }
 
 @media (min-width: 1024px) {
   .twins-home {
-    gap: 56px;
+    gap: 64px;
   }
 }
 
@@ -416,8 +416,8 @@ h3 {
 .twins-hero {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 20px;
-  padding: 20px 18px;
+  gap: 24px;
+  padding: 28px 20px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -428,8 +428,8 @@ h3 {
   .twins-hero {
     grid-template-columns: 1.25fr 0.95fr;
     align-items: center;
-    gap: 32px;
-    padding: 32px;
+    gap: 36px;
+    padding: 40px;
   }
 }
 
@@ -582,7 +582,7 @@ h3 {
 
 .hero-fallback-card {
   width: 100%;
-  padding: 24px 20px;
+  padding: 28px 24px;
   border-radius: var(--radius-media);
   background: var(--color-primary-faint);
   border: 1px solid var(--color-border);
@@ -617,7 +617,7 @@ h3 {
 .topics-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  gap: 14px;
 }
 
 @media (min-width: 640px) {
@@ -629,7 +629,7 @@ h3 {
 @media (min-width: 1024px) {
   .topics-grid {
     grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
+    gap: 16px;
   }
 }
 
@@ -637,7 +637,7 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
+  padding: 18px;
   min-height: 44px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -691,20 +691,20 @@ h3 {
 .entries-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: 14px;
 }
 
 @media (min-width: 640px) {
   .entries-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
+    gap: 16px;
   }
 }
 
 @media (min-width: 1024px) {
   .entries-grid {
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    gap: 18px;
   }
 }
 
@@ -712,7 +712,7 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 16px;
+  padding: 20px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -785,13 +785,13 @@ h3 {
 .stories-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: 14px;
 }
 
 @media (min-width: 768px) {
   .stories-grid {
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    gap: 18px;
   }
 }
 
@@ -799,7 +799,7 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 16px;
+  padding: 20px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -878,13 +878,13 @@ h3 {
 .resource-groups-row {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 12px;
 }
 
 @media (min-width: 768px) {
   .resource-groups-row {
     grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
+    gap: 16px;
   }
 }
 
@@ -926,8 +926,8 @@ h3 {
 .twins-wechat-card {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 20px;
+  gap: 18px;
+  padding: 24px;
   background: var(--color-primary-faint);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -980,12 +980,12 @@ h3 {
 }
 
 .twins-disclaimer {
-  padding: 14px 16px;
+  padding: 18px 20px;
   background: var(--color-surface-alt);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   font-size: 13px;
-  line-height: 1.65;
+  line-height: 1.7;
   color: var(--color-text-tertiary);
 }
 
@@ -1018,9 +1018,9 @@ h3 {
 .stage-intro {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 20px;
-  margin-bottom: 24px;
+  gap: 18px;
+  padding: 24px;
+  margin-bottom: 28px;
   background: var(--color-primary-faint);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -1102,9 +1102,9 @@ h3 {
 .stories-filters {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  margin-bottom: 20px;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 22px;
   background: var(--color-surface-alt);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -1165,13 +1165,13 @@ h3 {
 .resources-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: 14px;
 }
 
 @media (min-width: 768px) {
   .resources-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
+    gap: 18px;
   }
 }
 
@@ -1179,7 +1179,7 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 16px;
+  padding: 20px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -1327,15 +1327,15 @@ h3 {
   background: var(--color-primary-faint);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
-  padding: 20px;
+  padding: 24px;
   margin-bottom: 28px;
 }
 
 .about-intro p {
-  margin: 0 0 10px 0;
+  margin: 0 0 12px 0;
   font-size: 15px;
   color: var(--color-text);
-  line-height: 1.8;
+  line-height: 1.85;
 }
 
 .about-intro p:last-child {
@@ -1395,7 +1395,7 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 16px;
+  padding: 20px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -1427,7 +1427,7 @@ h3 {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 16px;
+  padding: 20px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -1487,13 +1487,13 @@ h3 {
 }
 
 .about-privacy {
-  padding: 16px 18px;
+  padding: 20px 22px;
   background: var(--color-surface-alt);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   font-size: 14px;
   color: var(--color-text-secondary);
-  line-height: 1.75;
+  line-height: 1.85;
 }
 
 .about-privacy p {
@@ -1505,20 +1505,22 @@ h3 {
    ============================================================ */
 
 .post-content {
-  font-size: 15px;
-  line-height: 1.8;
+  font-size: 16px;
+  line-height: 1.85;
   color: var(--color-text);
+  font-weight: 400;
 }
 
 @media (min-width: 768px) {
   .post-content {
     font-size: 17px;
     line-height: 1.9;
+    font-weight: 500;
   }
 }
 
 .post-content p {
-  margin-bottom: 1em;
+  margin-bottom: 1.25em;
 }
 
 .post-content h2 {
@@ -1655,8 +1657,8 @@ h3 {
 
 /* 相关文章（彻底覆盖 Butterfly 默置 33.3% 黑底图卡片，改为双列纯文字高可读卡） */
 .relatedPosts {
-  margin-top: 24px;
-  padding-top: 20px;
+  margin-top: 28px;
+  padding-top: 24px;
   border-top: 1px solid var(--color-border);
 }
 
