@@ -103,6 +103,11 @@ html[data-theme="dark"] #nav {
   border-bottom: 1px solid rgba(220, 234, 234, 0.15);
 }
 
+/* iOS 弹性滚动修复：深色模式安全区域 */
+html[data-theme="dark"] #nav::before {
+  background: rgba(21, 32, 32, 0.60);
+}
+
 html[data-theme="dark"] #nav.is-scrolled {
   background: rgba(21, 32, 32, 0.80);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
@@ -318,5 +323,12 @@ html[data-theme="dark"] #footer a {
     background: rgba(21, 32, 32, 0.98) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* 移动端深色模式安全区域 */
+@media (max-width: 767px) {
+  html[data-theme="dark"] #nav::before {
+    background: rgba(21, 32, 32, 0.98) !important;
   }
 }

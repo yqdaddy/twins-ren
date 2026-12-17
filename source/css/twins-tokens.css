@@ -196,6 +196,18 @@ a:hover {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
+/* iOS 弹性滚动修复：导航栏顶部延伸安全区域 */
+#nav::before {
+  content: '';
+  position: absolute;
+  top: -100px;
+  left: 0;
+  right: 0;
+  height: 100px;
+  background: rgba(250, 252, 252, 0.88);
+  z-index: -1;
+}
+
 /* 毛玻璃效果（仅支持时启用） */
 @supports (backdrop-filter: blur(24px)) or (-webkit-backdrop-filter: blur(24px)) {
   #nav {
@@ -2044,6 +2056,11 @@ h3 {
     background: rgba(250, 252, 252, 0.95) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+
+  /* iOS 弹性滚动安全区域 - 移动端纯色 */
+  #nav::before {
+    background: rgba(250, 252, 252, 0.95) !important;
   }
 
   .topic-card,
