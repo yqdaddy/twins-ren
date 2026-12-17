@@ -188,11 +188,19 @@ a:hover {
   display: flex;
   align-items: center;
   padding: 0 var(--space-6);
-  background: rgba(250, 252, 252, 0.75);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  /* fallback for browsers without backdrop-filter support */
+  background: rgba(250, 252, 252, 0.92);
   border-bottom: 1px solid rgba(26, 46, 46, 0.12);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* 毛玻璃效果（仅支持时启用） */
+@supports (backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px)) {
+  #nav {
+    background: rgba(250, 252, 252, 0.75);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+  }
 }
 
 /* 滚动时加深背景 */
@@ -582,19 +590,29 @@ h3 {
   }
 }
 
-/* 首页入场动画 */
-.twins-home > * {
-  animation: fadeSlideUp 0.6s ease forwards;
-  opacity: 0;
+/* 首页入场动画（仅在有动画偏好时启用） */
+@media (prefers-reduced-motion: no-preference) {
+  .twins-home > * {
+    animation: fadeSlideUp 0.6s ease forwards;
+    opacity: 0;
+  }
+
+  .twins-home > *:nth-child(1) { animation-delay: 0ms; }
+  .twins-home > *:nth-child(2) { animation-delay: 100ms; }
+  .twins-home > *:nth-child(3) { animation-delay: 200ms; }
+  .twins-home > *:nth-child(4) { animation-delay: 300ms; }
+  .twins-home > *:nth-child(5) { animation-delay: 400ms; }
+  .twins-home > *:nth-child(6) { animation-delay: 500ms; }
+  .twins-home > *:nth-child(7) { animation-delay: 600ms; }
 }
 
-.twins-home > *:nth-child(1) { animation-delay: 0ms; }
-.twins-home > *:nth-child(2) { animation-delay: 100ms; }
-.twins-home > *:nth-child(3) { animation-delay: 200ms; }
-.twins-home > *:nth-child(4) { animation-delay: 300ms; }
-.twins-home > *:nth-child(5) { animation-delay: 400ms; }
-.twins-home > *:nth-child(6) { animation-delay: 500ms; }
-.twins-home > *:nth-child(7) { animation-delay: 600ms; }
+/* 减少动画模式：默认可见，无动画 */
+@media (prefers-reduced-motion: reduce) {
+  .twins-home > * {
+    animation: none;
+    opacity: 1;
+  }
+}
 
 /* Hero：移动端上文下图，桌面左文右图 */
 .twins-hero {
@@ -2004,7 +2022,32 @@ h3 {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation: none !important;
     scroll-behavior: auto !important;
+  }
+
+  .twins-home > *,
+  .topics-section > *,
+  .entries-section > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* 移动端性能优化：减少毛玻璃效果 */
+@media (max-width: 767px) {
+  .topic-card,
+  .entry-card,
+  .story-card,
+  .resource-card,
+  .twins-hero {
+    background: var(--color-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  body {
+    background-attachment: scroll;
   }
 }
 
