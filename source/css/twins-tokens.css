@@ -38,12 +38,12 @@
   --color-error-soft: #FDECEB;
   --color-info: #2A7373;
 
-  /* 毛玻璃参数（加强透明效果） */
+  /* 毛玻璃参数（平衡效果与性能） */
   --glass-opacity: 0.60;
   --glass-opacity-hover: 0.70;
-  --glass-blur: 24px;
-  --glass-blur-nav: 30px;
-  --glass-saturate: 200%;
+  --glass-blur: 16px;
+  --glass-blur-nav: 20px;
+  --glass-saturate: 180%;
   --glass-border-opacity: 0.15;
 
   /* 动效 Token */
@@ -2036,8 +2036,16 @@ h3 {
   }
 }
 
-/* 移动端性能优化：减少毛玻璃效果 */
+/* 移动端性能优化：减少毛玻璃效果 + 修复顶部透明问题 */
 @media (max-width: 767px) {
+  /* 导航栏移动端用纯色背景，避免下拉时顶部透明 */
+  #page-header.not-top-img > #nav,
+  #nav {
+    background: rgba(250, 252, 252, 0.95) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
   .topic-card,
   .entry-card,
   .story-card,
@@ -2050,6 +2058,21 @@ h3 {
 
   body {
     background-attachment: scroll;
+  }
+}
+
+/* PC 端性能优化：减少重绘 */
+@media (min-width: 768px) {
+  #nav {
+    will-change: background-color;
+  }
+
+  .topic-card,
+  .entry-card,
+  .story-card,
+  .resource-card {
+    will-change: transform, opacity;
+    transform: translateZ(0);
   }
 }
 
