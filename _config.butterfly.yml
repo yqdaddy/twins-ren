@@ -99,27 +99,9 @@ related_post:
 share:
   use: false
 
-# 侧栏（精简，仅保留公告栏）
+# 侧栏（全宽布局，关闭全站侧边栏）
 aside:
-  enable: true
-  position: right
-  card_author:
-    enable: false
-  card_announcement:
-    enable: true
-    content: 双胞胎家庭专属育儿百科与资源导航。<br>微信搜索关注公众号「<strong>孖仔帮</strong>」，获取更多实战干货。
-  card_recent_post:
-    enable: false
-  card_newest_comments:
-    enable: false
-  card_categories:
-    enable: false
-  card_tags:
-    enable: false
-  card_archives:
-    enable: false
-  card_webinfo:
-    enable: false
+  enable: false
 
 # 本地搜索
 search:

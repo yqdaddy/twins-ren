@@ -1,6 +1,6 @@
 /* ============================================================
-   twins.ren 深色模式 - 青调色板（依据 UI 规范 v1.1 第 1.2.3 章）
-   使用 html[data-theme="dark"]（权重 0,1,1）覆盖 :root 与主题 [data-theme='dark']（0,1,0）
+   twins.ren 深色模式 v2.0
+   毛玻璃质感 + 青调色板
    ============================================================ */
 
 html[data-theme="dark"] {
@@ -38,12 +38,18 @@ html[data-theme="dark"] {
   --color-error-soft: #381B1A;
   --color-info: #5CC4C4;
 
-  /* 阴影（深色下收敛，更柔和） */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+  /* 阴影（深色下收敛） */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.6);
 
-  /* Butterfly 5.7.3 全部 39 个运行时 CSS 变量覆盖 */
+  /* 背景渐变 */
+  --bg-gradient: linear-gradient(180deg, #0E1616 0%, #132020 50%, #152626 100%);
+
+  /* Butterfly 5.7.3 运行时 CSS 变量覆盖 */
   --global-bg: #0E1616;
   --global-font-size: 14px;
   --font-color: #DCEAEA;
@@ -85,11 +91,21 @@ html[data-theme="dark"] {
   --mark-bg: rgba(0, 0, 0, 0.6);
 }
 
-/* 导航栏深色青调覆盖 */
+/* ============================================================
+   导航栏深色毛玻璃
+   ============================================================ */
+
 html[data-theme="dark"] #page-header.not-top-img > #nav,
 html[data-theme="dark"] #nav {
+  background: rgba(21, 32, 32, 0.75);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(220, 234, 234, 0.12);
+}
+
+html[data-theme="dark"] #nav.is-scrolled {
   background: rgba(21, 32, 32, 0.92);
-  border-bottom-color: #2A3C3C;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
 }
 
 html[data-theme="dark"] #page-header.not-top-img #nav a,
@@ -109,31 +125,51 @@ html[data-theme="dark"] #nav-darkmode:hover {
   background: var(--color-primary-soft);
 }
 
-/* 站点自有组件深色联动 */
-html[data-theme="dark"] .layout > div:first-child:not(.recent-posts),
+/* ============================================================
+   卡片毛玻璃深色适配
+   ============================================================ */
+
+html[data-theme="dark"] .glass-card,
 html[data-theme="dark"] .twins-hero,
 html[data-theme="dark"] .topic-card,
 html[data-theme="dark"] .entry-card,
 html[data-theme="dark"] .story-card,
 html[data-theme="dark"] .resource-card,
 html[data-theme="dark"] .resource-group-pill,
-html[data-theme="dark"] .relatedPosts > .relatedPosts-list > a.pagination-related,
-html[data-theme="dark"] #pagination.pagination-post .pagination-related,
 html[data-theme="dark"] .coverage-item,
 html[data-theme="dark"] .site-card,
+html[data-theme="dark"] .stories-filters,
+html[data-theme="dark"] .relatedPosts > .relatedPosts-list > a.pagination-related,
+html[data-theme="dark"] #pagination.pagination-post .pagination-related,
 html[data-theme="dark"] #aside-content .card-widget,
-html[data-theme="dark"] .recent-post-item {
-  background: var(--color-surface);
-  border-color: var(--color-border);
+html[data-theme="dark"] .recent-post-item,
+html[data-theme="dark"] .layout > div:first-child:not(.recent-posts) {
+  background: rgba(21, 32, 32, 0.75);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border-color: rgba(220, 234, 234, 0.12);
 }
 
 html[data-theme="dark"] .aside-content {
-  background: var(--color-surface);
-  border-radius: var(--radius-card);
+  background: rgba(21, 32, 32, 0.75);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border-radius: var(--radius-lg);
   align-self: flex-start;
 }
 
-/* 覆盖 Butterfly 硬编码浅色 .container a { color: #2a7373 }，确保深色下链接对比度 >= 4.5 */
+/* 词条正文卡片深色毛玻璃 */
+html[data-theme="dark"] #post {
+  background: rgba(21, 32, 32, 0.75);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border-color: rgba(220, 234, 234, 0.12);
+}
+
+/* ============================================================
+   链接与按钮深色适配
+   ============================================================ */
+
 html[data-theme="dark"] .container a,
 html[data-theme="dark"] .section-link {
   color: var(--color-primary-strong);
@@ -161,6 +197,10 @@ html[data-theme="dark"] .container .category-pill:hover,
 html[data-theme="dark"] .container .tag-pill:hover {
   color: var(--color-text-inverse);
 }
+
+/* ============================================================
+   其他组件深色适配
+   ============================================================ */
 
 html[data-theme="dark"] #sidebar #sidebar-menus {
   background: var(--color-surface);
@@ -203,7 +243,6 @@ html[data-theme="dark"] .hero-fallback-card {
 }
 
 html[data-theme="dark"] .twins-disclaimer,
-html[data-theme="dark"] .stories-filters,
 html[data-theme="dark"] .about-privacy,
 html[data-theme="dark"] .twins-empty-state,
 html[data-theme="dark"] .post-copyright,
